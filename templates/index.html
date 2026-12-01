@@ -14,11 +14,15 @@
             font-family: 'Poppins', sans-serif;
         }
 
+        html, body {
+            overflow-x: hidden;
+            width: 100%;
+        }
+
         body {
             background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
             color: white;
             min-height: 100vh;
-            overflow-x: hidden;
         }
 
         /* Navigation */
@@ -59,6 +63,7 @@
             display: flex;
             gap: 35px;
             align-items: center;
+            flex-wrap: wrap;
         }
 
         .nav-links a {
@@ -215,7 +220,7 @@
 
         .tools-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
             gap: 40px;
             max-width: 1300px;
             margin: 0 auto;
@@ -353,10 +358,12 @@
             display: flex;
             gap: 15px;
             margin-top: 20px;
+            flex-wrap: wrap;
         }
 
         .demo-btn {
             flex: 1;
+            min-width: 0;
             padding: 12px;
             border-radius: 10px;
             border: none;
@@ -616,6 +623,9 @@
             .hero p {
                 font-size: 1.1rem;
             }
+            .hero {
+                padding: 40px 20px;
+            }
             .section-title {
                 font-size: 2.2rem;
             }
@@ -629,6 +639,30 @@
             .nav-links {
                 display: flex;
                 gap: 10px;
+            }
+            .navbar {
+                padding: 15px 20px;
+            }
+            .demo-container {
+                padding: 25px 15px;
+            }
+            .demo-input, .demo-output {
+                padding: 20px 15px;
+            }
+            .demo-buttons {
+                flex-direction: column;
+            }
+            .demo-btn {
+                width: 100%;
+            }
+            .demo-title {
+                font-size: 1.6rem;
+            }
+            .tools-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-section {
+                padding: 40px 20px;
             }
         }
 
@@ -645,6 +679,12 @@
             .btn-login, .btn-signup {
                 padding: 8px 15px;
                 font-size: 0.8rem;
+            }
+            .hero h1 {
+                font-size: 2rem;
+            }
+            .demo-section {
+                padding: 40px 15px;
             }
         }
     </style>
@@ -682,7 +722,7 @@
             <a href="#tools" class="btn-hero">
                 <i class="fas fa-rocket"></i> Explore All Tools
             </a>
-            <div style="margin-top: 30px; display: flex; gap: 15px;">
+            <div style="margin-top: 30px; display: flex; gap: 15px; flex-wrap: wrap;">
                 <a href="/login" class="btn-login" style="padding: 12px 25px;"><i class="fas fa-sign-in-alt"></i> Existing User? Login Here</a>
                 <a href="/signup" class="btn-signup" style="padding: 12px 25px;"><i class="fas fa-user-plus"></i> New User? Sign Up Free</a>
             </div>
@@ -914,7 +954,7 @@
             
             <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
                 <p style="color: #aaa; margin-bottom: 15px;">Want full access to all tools? Create a free account!</p>
-                <div style="display: flex; gap: 15px; justify-content: center;">
+                <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
                     <a href="/login" class="btn-login" style="padding: 12px 30px;"><i class="fas fa-sign-in-alt"></i> Login to Dashboard</a>
                     <a href="/signup" class="btn-signup" style="padding: 12px 30px;"><i class="fas fa-user-plus"></i> Sign Up Free</a>
                 </div>
