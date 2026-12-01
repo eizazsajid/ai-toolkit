@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - AI Toolkit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .gradient-bg-2 {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .gradient-bg-3 {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .password-strength-bar {
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        
+        .strength-fill {
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .requirement-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+            font-size: 0.875rem;
+        }
+        
+        .requirement-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+        }
+        
+        .requirement-valid {
+            background: #10b981;
+            color: white;
+        }
+        
+        .requirement-invalid {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .input-group {
+            position: relative;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            pointer-events: none;
+        }
+        
+        .input-with-icon {
+            padding-left: 45px;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+        }
+        
+        .country-select {
+            position: relative;
+        }
+        
+        .country-flag {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.25rem;
+        }
+        
+        .phone-input {
+            padding-left: 50px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            border-left: 4px solid;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            border-left-color: #10b981;
+        }
+        
+        .notification.error {
+            border-left-color: #ef4444;
+        }
+        
+        .notification.info {
+            border-left-color: #3b82f6;
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #cbd5e1;
+            color: #64748b;
+            font-weight: bold;
+        }
+        
+        .step.active {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .step.completed {
+            background: #10b981;
+            color: white;
+        }
+        
+        .step-line {
+            flex: 1;
+            height: 2px;
+            background: #cbd5e1;
+            margin-top: 15px;
+        }
+        
+        .step-line.active {
+            background: #3b82f6;
+        }
+        
+        .plan-card {
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .plan-card:hover {
+            border-color: #3b82f6;
+            transform: translateY(-5px);
+        }
+        
+        .plan-card.selected {
+            border-color: #3b82f6;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));
+        }
+        
+        .feature-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #f0f9ff;
+            color: #0369a1;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        
+        .referral-input-group {
+            position: relative;
+        }
+        
+        .referral-apply {
+            position: absolute;
+            right: 5px;
+            top: 5px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            cursor: pointer;
+        }
+        
+        .referral-apply:hover {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-900 to-gray-800 min-h-screen flex items-center justify-center p-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div style="max-width:900px;margin:16px auto 0;padding:0 16px;">
+            {% for category, message in messages %}
+                <div style="padding:12px 16px;border-radius:8px;margin-bottom:8px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">{{ message }}</div>
+            {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    
+    <!-- Main Container -->
+    <div class="w-full max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <a href="/" class="inline-flex items-center text-3xl font-bold text-white mb-4">
+                <i class="fas fa-robot text-blue-400 mr-3"></i>
+                AI Toolkit
+            </a>
+            <p class="text-gray-300 text-lg">Join the future of AI-powered productivity</p>
+        </div>
+
+        <!-- Multi-step Signup Form -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column: Steps & Progress -->
+            <div class="lg:col-span-1">
+                <div class="glass-panel rounded-2xl p-6 h-full">
+                    <h3 class="text-xl font-bold text-white mb-6">Account Setup</h3>
+                    
+                    <!-- Step Indicator -->
+                    <div class="step-indicator mb-8">
+                        <div class="step active">1</div>
+                        <div class="step-line active"></div>
+                        <div class="step">2</div>
+                        <div class="step-line"></div>
+                        <div class="step">3</div>
+                    </div>
+                    
+                    <!-- Features List -->
+                    <div class="space-y-4">
+                        <div class="flex items-center text-gray-300">
+                            <i class="fas fa-gem text-yellow-400 mr-3 text-xl"></i>
+                            <div>
+                                <div class="font-medium">100 Free Credits</div>
+                                <div class="text-sm text-gray-400">On signup completion</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center text-gray-300">
+                            <i class="fas fa-bolt text-green-400 mr-3 text-xl"></i>
+                            <div>
+                                <div class="font-medium">Unlock All Tools</div>
+                                <div class="text-sm text-gray-400">Access 10+ AI tools</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center text-gray-300">
+                            <i class="fas fa-shield-alt text-purple-400 mr-3 text-xl"></i>
+                            <div>
+                                <div class="font-medium">Secure & Private</div>
+                                <div class="text-sm text-gray-400">Bank-level encryption</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center text-gray-300">
+                            <i class="fas fa-headset text-blue-400 mr-3 text-xl"></i>
+                            <div>
+                                <div class="font-medium">24/7 Support</div>
+                                <div class="text-sm text-gray-400">Priority customer service</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="mt-8">
+                        <div class="flex justify-between text-sm text-gray-300 mb-2">
+                            <span>Profile Completion</span>
+                            <span>0%</span>
+                        </div>
+                        <div class="password-strength-bar">
+                            <div class="strength-fill bg-blue-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Security Badge -->
+                    <div class="mt-8 p-4 bg-gradient-to-r from-green-900/20 to-emerald-900/20 rounded-xl border border-green-500/20">
+                        <div class="flex items-center">
+                            <i class="fas fa-lock text-green-400 mr-3"></i>
+                            <div>
+                                <div class="font-medium text-green-400">Secure Connection</div>
+                                <div class="text-sm text-gray-400">SSL Encrypted</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Middle Column: Form -->
+            <div class="lg:col-span-2">
+                <div class="glass-panel rounded-2xl p-8">
+                    <!-- Step 1: Basic Information -->
+                    <div id="step-1" class="step-content active">
+                        <h2 class="text-2xl font-bold text-white mb-6">Create Your Account</h2>
+                        
+                        <form id="signupForm" method="POST" action="/signup" class="space-y-6">
+                            <!-- Personal Information -->
+                            <div>
+                                <label class="block text-gray-300 mb-2 font-medium">
+                                    <i class="fas fa-user mr-2"></i>Full Name *
+                                </label>
+                                <div class="input-group">
+                                    <i class="input-icon fas fa-user"></i>
+                                    <input type="text"
+                                           name="full_name"
+                                           class="w-full p-4 bg-gray-800/50 border border-gray-700 rounded-xl text-white input-with-icon focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                           placeholder="John Doe"
+                                           required>
+                                </div>
+                            </div>
+
+                            <!-- Email -->
+                            <div>
+                                <label class="block text-gray-300 mb-2 font-medium">
+                                    <i class="fas fa-envelope mr-2"></i>Email Address *
+                                </label>
+                                <div class="input-group">
+                                    <i class="input-icon fas fa-envelope"></i>
+                                    <input type="email" 
+                                           name="email"
+                                           id="email"
+                                           class="w-full p-4 bg-gray-800/50 border border-gray-700 rounded-xl text-white input-with-icon focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                           placeholder="john@example.com"
+                                           required
+                                           onblur="validateEmail()">
+                                </div>
+                                <div id="email-status" class="text-sm mt-2 hidden"></div>
+                            </div>
+                            
+                            <!-- Phone -->
+                            <div>
+                                <label class="block text-gray-300 mb-2 font-medium">
+                                    <i class="fas fa-phone mr-2"></i>Phone Number (Optional)
+                                </label>
+                                <div class="country-select">
+                                    <div class="country-flag">🇵🇰</div>
+                                    <select name="country_code" 
+                                            class="absolute left-12 top-1/2 transform -translate-y-1/2 bg-gray-800 border-none text-white">
+                                        <option value="+92">+92</option>
+                                        <option value="+1">+1</option>
+                                        <option value="+44">+44</option>
+                                        <option value="+91">+91</option>
+                                    </select>
+                                    <input type="tel" 
+                                           name="phone"
+                                           class="w-full p-4 bg-gray-800/50 border border-gray-700 rounded-xl text-white phone-input focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                           placeholder="300 1234567">
+                                </div>
+                            </div>
+                            
+                            <!-- Password -->
+                            <div>
+                                <label class="block text-gray-300 mb-2 font-medium">
+                                    <i class="fas fa-lock mr-2"></i>Create Password *
+                                </label>
+                                <div class="input-group">
+                                    <i class="input-icon fas fa-lock"></i>
+                                    <input type="password" 
+                                           name="password"
+                                           id="password"
+                                           class="w-full p-4 bg-gray-800/50 border border-gray-700 rounded-xl text-white input-with-icon focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                           placeholder="Minimum 8 characters"
+                                           required
+                                           oninput="checkPasswordStrength()">
+                                    <button type="button" 
+                                            class="toggle-password"
+                                            onclick="togglePassword('password')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                
+                                <!-- Password Strength -->
+                                <div class="mt-3">
+                                    <div class="flex justify-between text-sm text-gray-300 mb-1">
+                                        <span>Password Strength:</span>
+                                        <span id="strength-text">Weak</span>
+                                    </div>
+                                    <div class="password-strength-bar">
+                                        <div id="strength-bar" class="strength-fill bg-red-500" style="width: 20%"></div>
+                                    </div>
+                                    
+                                    <!-- Requirements -->
+                                    <div id="password-requirements" class="mt-3 space-y-2">
+                                        <div class="requirement-item">
+                                            <span id="req-length" class="requirement-icon requirement-invalid">
+                                                <i class="fas fa-times"></i>
+                                            </span>
+                                            <span class="text-gray-400">At least 8 characters</span>
+                                        </div>
+                                        <div class="requirement-item">
+                                            <span id="req-uppercase" class="requirement-icon requirement-invalid">
+                                                <i class="fas fa-times"></i>
+                                            </span>
+                                            <span class="text-gray-400">One uppercase letter</span>
+                                        </div>
+                                        <div class="requirement-item">
+                                            <span id="req-lowercase" class="requirement-icon requirement-invalid">
+                                                <i class="fas fa-times"></i>
+                                            </span>
+                                            <span class="text-gray-400">One lowercase letter</span>
+                                        </div>
+                                        <div class="requirement-item">
+                                            <span id="req-number" class="requirement-icon requirement-invalid">
+                                                <i class="fas fa-times"></i>
+                                            </span>
+                                            <span class="text-gray-400">One number</span>
+                                        </div>
+                                        <div class="requirement-item">
+                                            <span id="req-special" class="requirement-icon requirement-invalid">
+                                                <i class="fas fa-times"></i>
+                                            </span>
+                                            <span class="text-gray-400">One special character</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Confirm Password -->
+                            <div>
+                                <label class="block text-gray-300 mb-2 font-medium">
+                                    <i class="fas fa-lock mr-2"></i>Confirm Password *
+                                </label>
+                                <div class="input-group">
+                                    <i class="input-icon fas fa-lock"></i>
+                                    <input type="password" 
+                                           name="confirm_password"
+                                           id="confirm_password"
+                                           class="w-full p-4 bg-gray-800/50 border border-gray-700 rounded-xl text-white input-with-icon focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                           placeholder="Re-enter your password"
+                                           required
+                                           oninput="checkPasswordMatch()">
+                                    <button type="button" 
+                                            class="toggle-password"
+                                            onclick="togglePassword('confirm_password')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <div id="password-match" class="text-sm mt-2 hidden"></div>
+                            </div>
+                            
+                            <!-- Terms & Conditions -->
+                            <div class="flex items-start space-x-3">
+                                <input type="checkbox" 
+                                       id="terms"
+                                       name="terms"
+                                       class="mt-1 w-5 h-5"
+                                       required>
+                                <label for="terms" class="text-gray-300 text-sm">
+                                    I agree to the <a href="/terms" class="text-blue-400 hover:underline">Terms of Service</a> and <a href="/privacy" class="text-blue-400 hover:underline">Privacy Policy</a>.
+                                    I understand that I will receive 100 free credits when I sign up.
+                                </label>
+                            </div>
+                            
+                            <!-- Newsletter -->
+                            <div class="flex items-start space-x-3">
+                                <input type="checkbox" 
+                                       id="newsletter"
+                                       name="newsletter"
+                                       class="mt-1 w-5 h-5"
+                                       checked>
+                                <label for="newsletter" class="text-gray-300 text-sm">
+                                    Yes, I want to receive AI tips, product updates, and special offers via email.
+                                </label>
+                            </div>
+                            
+                            <!-- Submit Button -->
+                            <div class="pt-4">
+                                <button type="submit" 
+                                        class="w-full gradient-bg text-white py-4 rounded-xl font-bold text-lg hover:opacity-90 transition-opacity">
+                                    <i class="fas fa-rocket mr-2"></i>
+                                    Create Account & Get 100 Free Credits
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <!-- Login Link -->
+                        <div class="text-center mt-8">
+                            <p class="text-gray-400">
+                                Already have an account? 
+                                <a href="/login" class="text-blue-400 hover:text-blue-300 font-medium">
+                                    Log In Here
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Features Grid -->
+        <div class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="text-center p-4 bg-gradient-to-br from-blue-900/20 to-blue-800/20 rounded-xl">
+                <i class="fas fa-shield-alt text-blue-400 text-2xl mb-2"></i>
+                <div class="font-medium text-white">Bank-Level Security</div>
+            </div>
+            <div class="text-center p-4 bg-gradient-to-br from-green-900/20 to-emerald-800/20 rounded-xl">
+                <i class="fas fa-bolt text-green-400 text-2xl mb-2"></i>
+                <div class="font-medium text-white">Fast Processing</div>
+            </div>
+            <div class="text-center p-4 bg-gradient-to-br from-purple-900/20 to-purple-800/20 rounded-xl">
+                <i class="fas fa-infinity text-purple-400 text-2xl mb-2"></i>
+                <div class="font-medium text-white">No Credit Card Required</div>
+            </div>
+            <div class="text-center p-4 bg-gradient-to-br from-yellow-900/20 to-yellow-800/20 rounded-xl">
+                <i class="fas fa-headset text-yellow-400 text-2xl mb-2"></i>
+                                <div class="font-medium text-white">24/7 Support</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+
+    <script>
+        // Password visibility toggle
+        function togglePassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            const icon = field.nextElementSibling.querySelector('i');
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                field.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+        
+        // Password strength checker
+        function checkPasswordStrength() {
+            const password = document.getElementById('password').value;
+            let strength = 0;
+            const requirements = {
+                length: password.length >= 8,
+                uppercase: /[A-Z]/.test(password),
+                lowercase: /[a-z]/.test(password),
+                number: /[0-9]/.test(password),
+                special: /[^A-Za-z0-9]/.test(password)
+            };
+            
+            // Update requirement icons
+            Object.keys(requirements).forEach(key => {
+                const icon = document.getElementById(`req-${key}`);
+                const isValid = requirements[key];
+                
+                if (isValid) {
+                    icon.className = 'requirement-icon requirement-valid';
+                    icon.innerHTML = '<i class="fas fa-check"></i>';
+                    strength += 20;
+                } else {
+                    icon.className = 'requirement-icon requirement-invalid';
+                    icon.innerHTML = '<i class="fas fa-times"></i>';
+                }
+            });
+            
+            // Update strength bar
+            const strengthBar = document.getElementById('strength-bar');
+            const strengthText = document.getElementById('strength-text');
+            
+            strengthBar.style.width = strength + '%';
+            
+            if (strength <= 20) {
+                strengthBar.className = 'strength-fill bg-red-500';
+                strengthText.textContent = 'Very Weak';
+            } else if (strength <= 40) {
+                strengthBar.className = 'strength-fill bg-orange-500';
+                strengthText.textContent = 'Weak';
+            } else if (strength <= 60) {
+                strengthBar.className = 'strength-fill bg-yellow-500';
+                strengthText.textContent = 'Fair';
+            } else if (strength <= 80) {
+                strengthBar.className = 'strength-fill bg-blue-500';
+                strengthText.textContent = 'Good';
+            } else {
+                strengthBar.className = 'strength-fill bg-green-500';
+                strengthText.textContent = 'Strong';
+            }
+        }
+        
+        // Check password match
+        function checkPasswordMatch() {
+            const password = document.getElementById('password').value;
+            const confirm = document.getElementById('confirm_password').value;
+            const matchDiv = document.getElementById('password-match');
+            
+            if (confirm.length === 0) {
+                matchDiv.classList.add('hidden');
+                return;
+            }
+            
+            if (password === confirm) {
+                matchDiv.innerHTML = '<span class="text-green-400"><i class="fas fa-check-circle mr-1"></i>Passwords match</span>';
+                matchDiv.classList.remove('hidden');
+            } else {
+                matchDiv.innerHTML = '<span class="text-red-400"><i class="fas fa-times-circle mr-1"></i>Passwords do not match</span>';
+                matchDiv.classList.remove('hidden');
+            }
+        }
+        
+        // Email validation
+        function validateEmail() {
+            const email = document.getElementById('email').value;
+            const statusDiv = document.getElementById('email-status');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (email.length === 0) {
+                statusDiv.classList.add('hidden');
+                return;
+            }
+            
+            if (emailRegex.test(email)) {
+                statusDiv.innerHTML = '<span class="text-green-400"><i class="fas fa-check-circle mr-1"></i>Valid email format</span>';
+                statusDiv.classList.remove('hidden');
+            } else {
+                statusDiv.innerHTML = '<span class="text-red-400"><i class="fas fa-times-circle mr-1"></i>Invalid email format</span>';
+                statusDiv.classList.remove('hidden');
+            }
+        }
+        
+        // Send verification email
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notification-container');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'} 
+                       mr-3 text-${type === 'success' ? 'green' : type === 'error' ? 'red' : 'blue'}-500"></i>
+                    <div class="font-medium">${message}</div>
+                </div>
+            `;
+            
+            container.appendChild(notification);
+            
+            setTimeout(() => notification.classList.add('show'), 10);
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 5000);
+        }
+        
+        // Auto-focus first field
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelector('input[name="full_name"]').focus();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grammar Checker & Corrector | AI Toolkit</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Highlight.js for syntax highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .gradient-primary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        .gradient-success {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        .gradient-warning {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+        .grammar-error {
+            background-color: #fee2e2;
+            border-bottom: 2px dashed #ef4444;
+            padding: 0 2px;
+            cursor: pointer;
+        }
+        .grammar-suggestion {
+            background-color: #dcfce7;
+            border-bottom: 2px solid #16a34a;
+            padding: 0 2px;
+        }
+        .grammar-improved {
+            background-color: #dbeafe;
+            border-bottom: 2px solid #3b82f6;
+            padding: 0 2px;
+        }
+        .correction-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            margin-left: 4px;
+            font-weight: 600;
+        }
+        .error-tag {
+            background-color: #fecaca;
+            color: #dc2626;
+        }
+        .suggestion-tag {
+            background-color: #bbf7d0;
+            color: #16a34a;
+        }
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(79, 172, 254, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(79, 172, 254, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(79, 172, 254, 0); }
+        }
+        .typing-demo {
+            width: 22ch;
+            animation: typing 2s steps(22), blink .5s step-end infinite alternate;
+            white-space: nowrap;
+            overflow: hidden;
+            border-right: 3px solid;
+        }
+        @keyframes typing {
+            from { width: 0; }
+        }
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+        .scrollbar-thin {
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 #f1f5f9;
+        }
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 8px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div style="max-width:900px;margin:16px auto 0;padding:0 16px;">
+            {% for category, message in messages %}
+                <div style="padding:12px 16px;border-radius:8px;margin-bottom:8px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">{{ message }}</div>
+            {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <form id="toolForm" method="POST" action="/grammar_fixer"></form>
+    <!-- Navigation Bar -->
+    <nav class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center space-x-2 mb-3 md:mb-0">
+                    <i class="fas fa-robot text-2xl"></i>
+                    <h1 class="text-2xl font-bold">AI Toolkit</h1>
+                </div>
+                <div class="flex flex-wrap justify-center gap-4 md:gap-6">
+                    <a href="dashboard.html" class="hover:text-gray-200 flex items-center">
+                        <i class="fas fa-home mr-1"></i> Dashboard
+                    </a>
+                    <a href="index.html" class="hover:text-gray-200 flex items-center">
+                        <i class="fas fa-tools mr-1"></i> All Tools
+                    </a>
+                    <a href="sentiment.html" class="hover:text-gray-200 flex items-center">
+                        <i class="fas fa-smile mr-1"></i> Sentiment
+                    </a>
+                    <a href="profile.html" class="hover:text-gray-200 flex items-center">
+                        <i class="fas fa-user mr-1"></i> Profile
+                    </a>
+                    <a href="login.html" class="hover:text-gray-200 flex items-center">
+                        <i class="fas fa-sign-out-alt mr-1"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header Section -->
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-gray-800 mb-3">
+                <i class="fas fa-spell-check text-blue-500 mr-2"></i> AI Grammar Checker & Corrector
+            </h1>
+            <p class="text-gray-600 text-lg max-w-3xl mx-auto">
+                Instantly check your text for grammar, spelling, punctuation, and style issues. 
+                Get AI-powered suggestions to improve your writing.
+            </p>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Left Column: Input & Original Text -->
+            <div class="space-y-8">
+                <!-- Text Input Section -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold text-gray-700 flex items-center">
+                            <i class="fas fa-edit text-blue-500 mr-2"></i> Enter Your Text
+                        </h2>
+                        <div class="text-sm text-gray-500">
+                            <i class="fas fa-keyboard mr-1"></i>
+                            <span class="typing-demo">Type or paste text here</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <textarea 
+                            name="text" form="toolForm" id="originalText" 
+                            rows="12" 
+                            class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition scrollbar-thin"
+                            placeholder="Type or paste your text here for grammar checking...">Hi their! I is writing to inform you about the meeting we has tomorrow. It will be hold at 10:00 AM in the main conference room. Please brings your laptops and any documents you needs. We will discusses the quarterly report and makes plans for next month. I hopes everyone can attends. Thank you for you're cooperation. Let me know if you has any questions. We looks forward to see you they're. Sincerely, John Doe.</textarea>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <div class="text-2xl font-bold text-blue-600 text-center" id="charCount">0</div>
+                            <div class="text-sm text-gray-600 text-center">Characters</div>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <div class="text-2xl font-bold text-green-600 text-center" id="wordCount">0</div>
+                            <div class="text-sm text-gray-600 text-center">Words</div>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <div class="text-2xl font-bold text-purple-600 text-center" id="sentenceCount">0</div>
+                            <div class="text-sm text-gray-600 text-center">Sentences</div>
+                        </div>
+                        <div class="bg-yellow-50 p-4 rounded-lg">
+                            <div class="text-2xl font-bold text-yellow-600 text-center" id="errorCount">0</div>
+                            <div class="text-sm text-gray-600 text-center">Errors Found</div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-4">
+                        <button type="submit" form="toolForm" id="checkGrammarBtn" class="gradient-primary hover:opacity-90 text-white font-medium py-3 px-6 rounded-lg transition flex items-center pulse-animation">
+                            <i class="fas fa-search mr-2"></i> Check Grammar
+                        </button>
+                        <button id="clearBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-3 px-6 rounded-lg transition flex items-center">
+                            <i class="fas fa-trash-alt mr-2"></i> Clear Text
+                        </button>
+                        <button id="sampleBtn" class="bg-green-500 hover:bg-green-600 text-white font-medium py-3 px-6 rounded-lg transition flex items-center">
+                            <i class="fas fa-magic mr-2"></i> Load Sample
+                        </button>
+                        <button id="voiceInputBtn" class="bg-purple-500 hover:bg-purple-600 text-white font-medium py-3 px-6 rounded-lg transition flex items-center">
+                            <i class="fas fa-microphone mr-2"></i> Voice Input
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grammar Rules & Tips -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-4 flex items-center">
+                        <i class="fas fa-lightbulb text-yellow-500 mr-2"></i> Grammar Tips
+                    </h2>
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <div class="bg-green-100 p-2 rounded-full mr-3">
+                                <i class="fas fa-check text-green-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-700">Subject-Verb Agreement</h4>
+                                <p class="text-sm text-gray-600">Ensure subject and verb match in number (singular/plural).</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="bg-blue-100 p-2 rounded-full mr-3">
+                                <i class="fas fa-check text-blue-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-700">Punctuation</h4>
+                                <p class="text-sm text-gray-600">Use commas, periods, and apostrophes correctly.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="bg-purple-100 p-2 rounded-full mr-3">
+                                <i class="fas fa-check text-purple-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-700">Spelling</h4>
+                                <p class="text-sm text-gray-600">Check for common spelling mistakes and typos.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Results & Corrections -->
+            <div class="space-y-8">
+                <!-- Grammar Results Summary -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-semibold text-gray-700 flex items-center">
+                            <i class="fas fa-chart-bar text-purple-500 mr-2"></i> Analysis Results
+                        </h2>
+                        <div class="text-sm">
+                            <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full">
+                                <i class="fas fa-clock mr-1"></i> Updated just now
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Score Card -->
+                    <div class="gradient-primary rounded-xl p-6 text-white mb-6">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="text-lg font-semibold">Grammar Score</h3>
+                                <p class="text-sm opacity-90">Based on AI analysis</p>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-5xl font-bold" id="grammarScore">85</div>
+                                <div class="text-sm">out of 100</div>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="w-full bg-white bg-opacity-30 rounded-full h-3">
+                                <div id="scoreBar" class="bg-white h-3 rounded-full transition-all duration-1000" style="width: 85%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Issues Breakdown -->
+                    <div class="mb-6">
+                        <h3 class="font-medium text-gray-700 mb-4">Issues Found</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="bg-red-50 p-4 rounded-lg text-center">
+                                <div class="text-2xl font-bold text-red-600" id="spellingErrors">5</div>
+                                <div class="text-sm text-gray-600">Spelling</div>
+                            </div>
+                            <div class="bg-orange-50 p-4 rounded-lg text-center">
+                                <div class="text-2xl font-bold text-orange-600" id="grammarErrors">8</div>
+                                <div class="text-sm text-gray-600">Grammar</div>
+                            </div>
+                            <div class="bg-yellow-50 p-4 rounded-lg text-center">
+                                <div class="text-2xl font-bold text-yellow-600" id="punctuationErrors">3</div>
+                                <div class="text-sm text-gray-600">Punctuation</div>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-lg text-center">
+                                <div class="text-2xl font-bold text-blue-600" id="styleIssues">4</div>
+                                <div class="text-sm text-gray-600">Style</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap gap-3">
+                        <button id="applyAllBtn" class="gradient-success hover:opacity-90 text-white font-medium py-2 px-5 rounded-lg transition flex items-center">
+                            <i class="fas fa-check-circle mr-2"></i> Apply All Corrections
+                        </button>
+                        <button id="downloadBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-5 rounded-lg transition flex items-center">
+                            <i class="fas fa-download mr-2"></i> Download Corrected
+                        </button>
+                        <button id="copyBtn" class="bg-gray-600 hover:bg-gray-700 text-white font-medium py-2 px-5 rounded-lg transition flex items-center">
+                            <i class="fas fa-copy mr-2"></i> Copy to Clipboard
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Corrected Text Section -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-4 flex items-center">
+                        <i class="fas fa-file-alt text-green-500 mr-2"></i> Corrected Text
+                    </h2>
+                    <div class="mb-4">
+                        <div id="correctedText" class="w-full p-4 border border-gray-200 rounded-lg bg-gray-50 min-h-[200px] scrollbar-thin">
+{% if fixed_text %}<p class="text-gray-800 whitespace-pre-line">{{ fixed_text }}</p>{% endif %}
+                            <p class="text-gray-600 italic">Corrected text will appear here after analysis...</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-sm text-gray-500">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        <span>Click on highlighted errors to see suggestions</span>
+                    </div>
+                </div>
+
+                <!-- Detailed Suggestions -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-4 flex items-center">
+                        <i class="fas fa-comments text-red-500 mr-2"></i> Detailed Suggestions
+                    </h2>
+                    <div class="space-y-4 max-h-96 overflow-y-auto scrollbar-thin p-2">
+                        <div class="suggestion-item border-l-4 border-red-500 pl-4 py-3 bg-red-50">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="font-medium text-gray-800">"their" → "there"</div>
+                                    <p class="text-sm text-gray-600 mt-1">"Their" is possessive, "there" refers to a place.</p>
+                                </div>
+                                <span class="correction-tag error-tag">Spelling</span>
+                            </div>
+                            <div class="mt-2 text-sm">
+                                <span class="font-medium">Example:</span> 
+                                <span class="text-gray-700">"Put the book over <strong>there</strong>."</span>
+                            </div>
+                        </div>
+                        
+                        <div class="suggestion-item border-l-4 border-orange-500 pl-4 py-3 bg-orange-50">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="font-medium text-gray-800">"I is" → "I am"</div>
+                                    <p class="text-sm text-gray-600 mt-1">Subject-verb agreement error. First person singular uses "am".</p>
+                                </div>
+                                <span class="correction-tag error-tag">Grammar</span>
+                            </div>
+                        </div>
+                        
+                        <div class="suggestion-item border-l-4 border-blue-500 pl-4 py-3 bg-blue-50">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="font-medium text-gray-800">"has" → "have"</div>
+                                    <p class="text-sm text-gray-600 mt-1">Plural subject "we" requires "have" not "has".</p>
+                                </div>
+                                <span class="correction-tag error-tag">Grammar</span>
+                            </div>
+                        </div>
+                        
+                        <div class="suggestion-item border-l-4 border-yellow-500 pl-4 py-3 bg-yellow-50">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="font-medium text-gray-800">"brings" → "bring"</div>
+                                    <p class="text-sm text-gray-600 mt-1">Imperative form doesn't add 's' for plural you.</p>
+                                </div>
+                                <span class="correction-tag error-tag">Grammar</span>
+                            </div>
+                        </div>
+                        
+                        <div class="suggestion-item border-l-4 border-purple-500 pl-4 py-3 bg-purple-50">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="font-medium text-gray-800">"you're" → "your"</div>
+                                    <p class="text-sm text-gray-600 mt-1">"You're" means "you are", "your" is possessive.</p>
+                                </div>
+                                <span class="correction-tag error-tag">Spelling</span>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center py-4 text-gray-500" id="suggestionsPlaceholder">
+                            <i class="fas fa-comment-dots text-3xl mb-2"></i>
+                            <p>Grammar suggestions will appear here</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics & History -->
+        <div class="mt-12 bg-white rounded-xl shadow-lg p-6">
+            <h2 class="text-xl font-semibold text-gray-700 mb-6 flex items-center">
+                <i class="fas fa-history text-indigo-500 mr-2"></i> Grammar Statistics
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="p-5 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg">
+                    <div class="flex items-center mb-3">
+                        <div class="bg-blue-100 p-3 rounded-full mr-4">
+                            <i class="fas fa-file-alt text-blue-600 text-xl"></i>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-gray-800">1,247</div>
+                            <div class="text-gray-600">Documents Checked</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-5 bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg">
+                    <div class="flex items-center mb-3">
+                        <div class="bg-green-100 p-3 rounded-full mr-4">
+                            <i class="fas fa-bug text-green-600 text-xl"></i>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-gray-800">8,956</div>
+                            <div class="text-gray-600">Errors Corrected</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-5 bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg">
+                    <div class="flex items-center mb-3">
+                        <div class="bg-purple-100 p-3 rounded-full mr-4">
+                            <i class="fas fa-chart-line text-purple-600 text-xl"></i>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-gray-800">94%</div>
+                            <div class="text-gray-600">Average Improvement</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-12 text-center text-gray-500 text-sm">
+            <p><i class="fas fa-robot mr-1"></i> Powered by advanced AI grammar checking algorithms.</p>
+            <p class="mt-2">© 2026 AI Toolkit Platform. All rights reserved. | <a href="/privacy" class="text-blue-500 hover:underline">Privacy Policy</a> | <a href="/terms" class="text-blue-500 hover:underline">Terms of Service</a> | <a href="/help" class="text-blue-500 hover:underline">Help</a></p>
+        </div>
+    </div>
+
+    <!-- Suggestions Modal -->
+    <div id="suggestionModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full mx-4">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-semibold text-gray-800">Correction Suggestion</h3>
+                    <button id="closeModalBtn" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div class="mb-6">
+                    <div class="mb-4">
+                        <div class="font-medium text-gray-700 mb-2">Original:</div>
+                        <div class="p-3 bg-red-50 rounded-lg border border-red-200" id="modalOriginal"></div>
+                    </div>
+                    <div>
+                        <div class="font-medium text-gray-700 mb-2">Suggestion:</div>
+                        <div class="p-3 bg-green-50 rounded-lg border border-green-200" id="modalSuggestion"></div>
+                    </div>
+                </div>
+                <div class="text-sm text-gray-600 mb-4" id="modalExplanation"></div>
+                <div class="flex justify-end space-x-3">
+                    <button id="applySuggestionBtn" class="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-5 rounded-lg transition">
+                        Apply Suggestion
+                    </button>
+                    <button id="ignoreSuggestionBtn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-medium py-2 px-5 rounded-lg transition">
+                        Ignore
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const originalText = document.getElementById('originalText');
+        const correctedText = document.getElementById('correctedText');
+        const checkGrammarBtn = document.getElementById('checkGrammarBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const sampleBtn = document.getElementById('sampleBtn');
+        const applyAllBtn = document.getElementById('applyAllBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const voiceInputBtn = document.getElementById('voiceInputBtn');
+        
+        // Statistics Elements
+        const charCount = document.getElementById('charCount');
+        const wordCount = document.getElementById('wordCount');
+        const sentenceCount = document.getElementById('sentenceCount');
+        const errorCount = document.getElementById('errorCount');
+        
+        // Score Elements
+        const grammarScore = document.getElementById('grammarScore');
+        const scoreBar = document.getElementById('scoreBar');
+        const spellingErrors = document.getElementById('spellingErrors');
+        const grammarErrors = document.getElementById('grammarErrors');
+        const punctuationErrors = document.getElementById('punctuationErrors');
+        const styleIssues = document.getElementById('styleIssues');
+        
+        // Modal Elements
+        const suggestionModal = document.getElementById('suggestionModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const modalOriginal = document.getElementById('modalOriginal');
+        const modalSuggestion = document.getElementById('modalSuggestion');
+        const modalExplanation = document.getElementById('modalExplanation');
+        const applySuggestionBtn = document.getElementById('applySuggestionBtn');
+        const ignoreSuggestionBtn = document.getElementById('ignoreSuggestionBtn');
+        
+        // Grammar rules and common errors
+        const grammarRules = [
+            {
+                pattern: /\b(their)\b/gi,
+                replacement: 'there',
+                type: 'spelling',
+                explanation: '"Their" is possessive (belonging to them), while "there" refers to a place or position.'
+            },
+            {
+                pattern: /\b(I is|he are|she are|it are|we is|they is)\b/gi,
+                replacement: (match) => {
+                    if (match.toLowerCase() === 'i is') return 'I am';
+                    if (match.toLowerCase() === 'he are') return 'he is';
+                    if (match.toLowerCase() === 'she are') return 'she is';
+                    if (match.toLowerCase() === 'it are') return 'it is';
+                    if (match.toLowerCase() === 'we is') return 'we are';
+                    if (match.toLowerCase() === 'they is') return 'they are';
+                    return match;
+                },
+                type: 'grammar',
+                explanation: 'Subject-verb agreement error. Ensure the verb matches the subject in number.'
+            },
+            {
+                pattern: /\b(has)\b/gi,
+                replacement: 'have',
+                type: 'grammar',
+                explanation: '"Has" is used with third person singular (he/she/it), while "have" is used with I/you/we/they.'
+            },
+            {
+                pattern: /\b(brings|needs|discusses|makes|looks)\b/gi,
+                replacement: (match) => match.slice(0, -1),
+                type: 'grammar',
+                explanation: 'With plural subjects or imperative mood, use the base form of the verb without -s.'
+            },
+            {
+                pattern: /\b(you're)\b/gi,
+                replacement: 'your',
+                type: 'spelling',
+                explanation: '"You\'re" is a contraction of "you are", while "your" is a possessive pronoun.'
+            },
+            {
+                pattern: /\b(hopes)\b/gi,
+                replacement: 'hope',
+                type: 'grammar',
+                explanation: 'First person singular (I) uses the base form of the verb.'
+            },
+            {
+                pattern: /\b(attends)\b/gi,
+                replacement: 'attend',
+                type: 'grammar',
+                explanation: 'After modal verbs (can, should, will, etc.), use the base form of the main verb.'
+            },
+            {
+                pattern: /\.\s*([a-z])/g,
+                replacement: (match, p1) => `. ${p1.toUpperCase()}`,
+                type: 'punctuation',
+                explanation: 'Start a new sentence with a capital letter after a period.'
+            },
+            {
+                pattern: /\s+\./g,
+                replacement: '.',
+                type: 'punctuation',
+                explanation: 'Remove spaces before periods.'
+            }
+        ];
+        
+        let currentText = '';
+        let currentCorrections = [];
+        let selectedErrorIndex = -1;
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStats();
+            
+            // Set up event listeners
+            clearBtn.addEventListener('click', clearText);
+            sampleBtn.addEventListener('click', loadSampleText);
+            applyAllBtn.addEventListener('click', applyAllCorrections);
+            downloadBtn.addEventListener('click', downloadCorrectedText);
+            copyBtn.addEventListener('click', copyToClipboard);
+            voiceInputBtn.addEventListener('click', startVoiceInput);
+            originalText.addEventListener('input', updateStats);
+            
+            // Modal event listeners
+            closeModalBtn.addEventListener('click', closeModal);
+            applySuggestionBtn.addEventListener('click', applyCurrentSuggestion);
+            ignoreSuggestionBtn.addEventListener('click', closeModal);
+            
+            // Close modal when clicking outside
+            suggestionModal.addEventListener('click', function(e) {
+                if (e.target === suggestionModal) {
+                    closeModal();
+                }
+            });
+        });
+        
+        // Update Text Statistics
+        function updateStats() {
+            const text = originalText.value;
+            
+            // Character count
+            charCount.textContent = text.length;
+            
+            // Word count
+            const words = text.trim().split(/\s+/).filter(word => word.length > 0);
+            wordCount.textContent = words.length;
+            
+            // Sentence count
+            const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+            sentenceCount.textContent = sentences.length;
+            
+            // Error count (simple estimation)
+            const errors = estimateErrors(text);
+            errorCount.textContent = errors;
+        }
+        
+        // Estimate errors in text
+        function estimateErrors(text) {
+            let errorEstimate = 0;
+            
+            // Check for common errors
+            grammarRules.forEach(rule => {
+                const matches = text.match(rule.pattern);
+                if (matches) {
+                    errorEstimate += matches.length;
+                }
+            });
+            
+            return errorEstimate;
+        }
+        
+        // Check Grammar Function
+        function displayCorrectedText(original, corrected) {
+            correctedText.innerHTML = '';
+            
+            if (original === corrected) {
+                correctedText.innerHTML = `<p class="text-gray-800">${corrected}</p>`;
+            } else {
+                // Create a highlighted version
+                let highlighted = corrected;
+                
+                currentCorrections.forEach(correction => {
+                    const escapedOriginal = escapeRegExp(correction.original);
+                    const regex = new RegExp(`(${escapedOriginal})`, 'gi');
+                    highlighted = highlighted.replace(regex, 
+                        `<span class="grammar-suggestion" data-original="${correction.original}" data-replacement="${correction.replacement}" data-explanation="${correction.explanation}">$1</span>`
+                    );
+                });
+                
+                correctedText.innerHTML = `<p class="text-gray-800">${highlighted}</p>`;
+                
+                // Add click events to suggestions
+                document.querySelectorAll('.grammar-suggestion').forEach((span, index) => {
+                    span.addEventListener('click', function() {
+                        showSuggestionModal(index);
+                    });
+                });
+            }
+        }
+        
+        // Highlight errors in original text
+        function highlightErrors(original, corrected) {
+            let highlighted = original;
+            
+            currentCorrections.forEach(correction => {
+                const escapedOriginal = escapeRegExp(correction.original);
+                const regex = new RegExp(`(${escapedOriginal})`, 'gi');
+                highlighted = highlighted.replace(regex, 
+                    `<span class="grammar-error" data-index="${currentCorrections.indexOf(correction)}">$1</span>`
+                );
+            });
+            
+            // Update original text display with highlights
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = `<div class="p-4 border border-gray-200 rounded-lg bg-gray-50">${highlighted}</div>`;
+            
+            // Add click events to errors
+            tempDiv.querySelectorAll('.grammar-error').forEach(span => {
+                span.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    showSuggestionModal(index);
+                });
+            });
+            
+            // We could display this in a separate area, but for now we'll just log
+            console.log('Highlighted errors in original text');
+        }
+        
+        // Update results display
+        function updateResults(score) {
+            grammarScore.textContent = score;
+            scoreBar.style.width = `${score}%`;
+            
+            // Calculate error counts by type
+            const spelling = currentCorrections.filter(c => c.type === 'spelling').length;
+            const grammar = currentCorrections.filter(c => c.type === 'grammar').length;
+            const punctuation = currentCorrections.filter(c => c.type === 'punctuation').length;
+            const style = currentCorrections.filter(c => c.type === 'style').length;
+            
+            spellingErrors.textContent = spelling;
+            grammarErrors.textContent = grammar;
+            punctuationErrors.textContent = punctuation;
+            styleIssues.textContent = style;
+            
+            errorCount.textContent = currentCorrections.length;
+        }
+        
+        // Display suggestions list
+        function displaySuggestions() {
+            const suggestionsContainer = document.querySelector('.suggestion-item:not(:first-child):not(:nth-child(2)):not(:nth-child(3)):not(:nth-child(4)):not(:nth-child(5))');
+            const placeholder = document.getElementById('suggestionsPlaceholder');
+            
+            if (currentCorrections.length === 0) {
+                if (placeholder) placeholder.style.display = 'block';
+                return;
+            }
+            
+            if (placeholder) placeholder.style.display = 'none';
+            
+            // We already have some example suggestions in HTML
+            // In a real app, you would dynamically generate these
+        }
+        
+        // Show suggestion modal
+        function showSuggestionModal(index) {
+            if (index < 0 || index >= currentCorrections.length) return;
+            
+            selectedErrorIndex = index;
+            const correction = currentCorrections[index];
+            
+            modalOriginal.textContent = correction.original;
+            modalSuggestion.textContent = correction.replacement;
+            modalExplanation.textContent = correction.explanation;
+            
+            suggestionModal.classList.remove('hidden');
+        }
+        
+        // Close modal
+        function closeModal() {
+            suggestionModal.classList.add('hidden');
+            selectedErrorIndex = -1;
+        }
+        
+        // Apply current suggestion
+        function applyCurrentSuggestion() {
+            if (selectedErrorIndex >= 0 && selectedErrorIndex < currentCorrections.length) {
+                const correction = currentCorrections[selectedErrorIndex];
+                
+                // Apply this specific correction to original text
+                const escapedOriginal = escapeRegExp(correction.original);
+                const regex = new RegExp(escapedOriginal, 'gi');
+                originalText.value = originalText.value.replace(regex, correction.replacement);
+                
+                // Re-run grammar check
+                closeModal();
+            }
+        }
+        
+        // Apply all corrections
+        function applyAllCorrections() {
+            if (currentCorrections.length === 0) {
+                alert('No corrections to apply.');
+                return;
+            }
+            
+            let newText = originalText.value;
+            
+            currentCorrections.forEach(correction => {
+                const escapedOriginal = escapeRegExp(correction.original);
+                const regex = new RegExp(escapedOriginal, 'gi');
+                newText = newText.replace(regex, correction.replacement);
+            });
+            
+            originalText.value = newText;
+            
+            // Show success message
+            showNotification('All corrections applied successfully!', 'success');
+        }
+        
+        // Clear text
+        function clearText() {
+            originalText.value = '';
+            correctedText.innerHTML = '<p class="text-gray-600 italic">Corrected text will appear here after analysis...</p>';
+            
+            // Reset all counters
+            charCount.textContent = '0';
+            wordCount.textContent = '0';
+            sentenceCount.textContent = '0';
+            errorCount.textContent = '0';
+            
+            grammarScore.textContent = '0';
+            scoreBar.style.width = '0%';
+            
+            spellingErrors.textContent = '0';
+            grammarErrors.textContent = '0';
+            punctuationErrors.textContent = '0';
+            styleIssues.textContent = '0';
+            
+            document.getElementById('suggestionsPlaceholder').style.display = 'block';
+            
+            showNotification('Text cleared successfully.', 'info');
+        }
+        
+        // Load sample text
+        function loadSampleText() {
+            const sampleTexts = [
+                `Hello, my name are John and I is a software developer. I has been working in this field for five years. I really enjoys coding and learning new technologies. My favorite programming language is Python because it have a clean syntax. I wants to improve my skills further.`,
+                
+                `Their are many benefits to regular exercise. It helps to improves cardiovascular health, strengthens muscles, and boost mood. You should tries to exercise at least three times a week. Remember to stays hydrated and listens to your body.`,
+                
+                `The team meets yesterday to discusses the project progress. We identifies several issues that needs to be addressed. The deadline are approaching quickly, so we must works efficiently. I hopes we can completes the project on time.`,
+                
+                `To who it may concern: I is writing to express my interest in the position. I believes my skills and experience makes me a strong candidate. I has attached my resume for you're review. Thank you for considering my application. I looks forward to hearing from you.`
+            ];
+            
+            const randomText = sampleTexts[Math.floor(Math.random() * sampleTexts.length)];
+            originalText.value = randomText;
+            updateStats();
+            
+            showNotification('Sample text loaded successfully.', 'info');
+        }
+        
+        // Download corrected text
+        function downloadCorrectedText() {
+            const text = correctedText.innerText;
+            if (!text || text.includes('Corrected text will appear here')) {
+                alert('No corrected text to download.');
+                return;
+            }
+            
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'corrected-text.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showNotification('Text downloaded successfully!', 'success');
+        }
+        
+        // Copy to clipboard
+        function copyToClipboard() {
+            const text = correctedText.innerText;
+            if (!text || text.includes('Corrected text will appear here')) {
+                alert('No text to copy.');
+                return;
+            }
+            
+            navigator.clipboard.writeText(text)
+                .then(() => {
+                    showNotification('Text copied to clipboard!', 'success');
+                })
+                .catch(err => {
+                    console.error('Failed to copy text: ', err);
+                    showNotification('Failed to copy text.', 'error');
+                });
+        }
+        
+        // Voice input
+        function startVoiceInput() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert('Your browser does not support speech recognition.');
+                return;
+            }
+            
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+            
+            recognition.lang = 'en-US';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+            
+            recognition.start();
+            
+            showNotification('Listening... Speak now.', 'info');
+            
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                originalText.value += ' ' + transcript;
+                updateStats();
+                showNotification('Speech recognized successfully.', 'success');
+            };
+            
+            recognition.onerror = function(event) {
+                console.error('Speech recognition error', event.error);
+                showNotification('Speech recognition failed: ' + event.error, 'error');
+            };
+        }
+        
+        // Helper function to escape regex special characters
+        function escapeRegExp(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+        
+        // Show notification
+        function showNotification(message, type) {
+            // Remove existing notification
+            const existingNotification = document.querySelector('.custom-notification');
+            if (existingNotification) {
+                existingNotification.remove();
+            }
+            
+            // Create notification
+            const notification = document.createElement('div');
+            notification.className = `custom-notification fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg text-white font-medium transform transition-all duration-300 ${
+                type === 'success' ? 'bg-green-500' :
+                type === 'error' ? 'bg-red-500' :
+                'bg-blue-500'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentiment Analysis Tool | AI Toolkit</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .gradient-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .gradient-positive {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        .gradient-negative {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+        .gradient-neutral {
+            background: linear-gradient(135deg, #a3bded 0%, #6991c7 100%);
+        }
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div style="max-width:900px;margin:16px auto 0;padding:0 16px;">
+            {% for category, message in messages %}
+                <div style="padding:12px 16px;border-radius:8px;margin-bottom:8px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">{{ message }}</div>
+            {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <form id="toolForm" method="POST" action="/sentiment"></form>
+    <!-- Navigation Bar -->
+    <nav class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-robot text-2xl"></i>
+                    <h1 class="text-2xl font-bold">AI Toolkit</h1>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="dashboard.html" class="hover:text-gray-200"><i class="fas fa-home mr-1"></i> Dashboard</a>
+                    <a href="index.html" class="hover:text-gray-200"><i class="fas fa-tools mr-1"></i> All Tools</a>
+                    <a href="profile.html" class="hover:text-gray-200"><i class="fas fa-user mr-1"></i> Profile</a>
+                    <a href="login.html" class="hover:text-gray-200"><i class="fas fa-sign-out-alt mr-1"></i> Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header Section -->
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-gray-800 mb-3">
+                <i class="fas fa-smile text-blue-500 mr-2"></i> Sentiment Analysis Tool
+            </h1>
+            <p class="text-gray-600 text-lg max-w-3xl mx-auto">
+                Analyze the sentiment of your text - whether it's positive, negative, or neutral. 
+                Get detailed statistics and visual insights instantly.
+            </p>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Left Column: Input & Controls -->
+            <div class="space-y-8">
+                <!-- Text Input Section -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-4 flex items-center">
+                        <i class="fas fa-edit text-blue-500 mr-2"></i> Enter Your Text
+                    </h2>
+                    <div class="mb-4">
+                        <textarea 
+                            name="text" form="toolForm" id="textInput" 
+                            rows="10" 
+                            class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                            placeholder="Type or paste your text here for sentiment analysis...">I absolutely love this product! It has transformed my workflow completely. The customer service is exceptional and I would highly recommend it to anyone looking for a reliable solution. However, there were a few minor issues with the initial setup that could be improved.</textarea>
+                    </div>
+                    <div class="flex flex-wrap gap-4">
+                        <button type="submit" form="toolForm" id="analyzeBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-lg transition flex items-center pulse-animation">
+                            <i class="fas fa-chart-line mr-2"></i> Analyze Sentiment
+                        </button>
+                        <button id="clearBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-3 px-6 rounded-lg transition flex items-center">
+                            <i class="fas fa-trash-alt mr-2"></i> Clear Text
+                        </button>
+                        <button id="sampleBtn" class="bg-green-500 hover:bg-green-600 text-white font-medium py-3 px-6 rounded-lg transition flex items-center">
+                            <i class="fas fa-magic mr-2"></i> Load Sample
+                        </button>
+                    </div>
+                    <div class="mt-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-sliders-h mr-1"></i> Analysis Options
+                        </label>
+                        <div class="flex flex-wrap gap-4">
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" id="detectEmotions" class="rounded text-blue-600" checked>
+                                <span class="ml-2">Detect Emotions</span>
+                            </label>
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" id="showKeywords" class="rounded text-blue-600" checked>
+                                <span class="ml-2">Extract Keywords</span>
+                            </label>
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" id="detailedReport" class="rounded text-blue-600" checked>
+                                <span class="ml-2">Detailed Report</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-4 flex items-center">
+                        <i class="fas fa-tachometer-alt text-green-500 mr-2"></i> Quick Stats
+                    </h2>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-blue-50 p-4 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-blue-600" id="totalChars">0</div>
+                            <div class="text-sm text-gray-600">Characters</div>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-green-600" id="totalWords">0</div>
+                            <div class="text-sm text-gray-600">Words</div>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-purple-600" id="totalSentences">0</div>
+                            <div class="text-sm text-gray-600">Sentences</div>
+                        </div>
+                        <div class="bg-yellow-50 p-4 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-yellow-600" id="readingTime">0s</div>
+                            <div class="text-sm text-gray-600">Reading Time</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Results & Visualization -->
+            <div class="space-y-8">
+                <!-- Sentiment Result -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-4 flex items-center">
+                        <i class="fas fa-poll text-purple-500 mr-2"></i> Analysis Results
+                    </h2>
+                    
+                    <!-- Sentiment Score Card -->
+{% if result %}<div class="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg"><h3 class="font-bold text-gray-800 mb-2">AI Analysis</h3><p class="text-gray-800 whitespace-pre-line">{{ result }}</p></div>{% endif %}
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-medium text-gray-700">Overall Sentiment</h3>
+                            <div id="sentimentScore" class="text-2xl font-bold text-blue-600">0%</div>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-4">
+                            <div id="sentimentBar" class="bg-gradient-to-r from-blue-500 to-purple-600 h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <div class="flex justify-between text-sm text-gray-600 mt-1">
+                            <span>Negative</span>
+                            <span>Neutral</span>
+                            <span>Positive</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Sentiment Label -->
+                    <div class="text-center mb-6">
+                        <div id="sentimentLabel" class="inline-block px-6 py-3 rounded-full text-white font-bold text-lg gradient-positive">
+                            <i class="fas fa-smile-beam mr-2"></i> Positive
+                        </div>
+                    </div>
+
+                    <!-- Sentiment Distribution -->
+                    <div class="grid grid-cols-3 gap-4 mb-6">
+                        <div class="text-center p-4 rounded-lg gradient-positive">
+                            <div class="text-2xl font-bold text-white" id="positivePercent">65%</div>
+                            <div class="text-white">Positive</div>
+                        </div>
+                        <div class="text-center p-4 rounded-lg gradient-neutral">
+                            <div class="text-2xl font-bold text-white" id="neutralPercent">25%</div>
+                            <div class="text-white">Neutral</div>
+                        </div>
+                        <div class="text-center p-4 rounded-lg gradient-negative">
+                            <div class="text-2xl font-bold text-white" id="negativePercent">10%</div>
+                            <div class="text-white">Negative</div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Metrics -->
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-gray-700">Confidence Level</span>
+                                <span class="font-medium" id="confidenceLevel">87%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-green-500 h-2 rounded-full" style="width: 87%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-gray-700">Subjectivity</span>
+                                <span class="font-medium" id="subjectivity">High</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-yellow-500 h-2 rounded-full" style="width: 75%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart Visualization -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-4 flex items-center">
+                        <i class="fas fa-chart-pie text-red-500 mr-2"></i> Sentiment Distribution
+                    </h2>
+                    <div class="h-64">
+                        <canvas id="sentimentChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Detected Emotions & Keywords -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-4 flex items-center">
+                        <i class="fas fa-star text-yellow-500 mr-2"></i> Insights
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="font-medium text-gray-700 mb-3 flex items-center">
+                                <i class="fas fa-heart text-red-400 mr-2"></i> Detected Emotions
+                            </h3>
+                            <div id="emotionsList" class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span>Joy</span>
+                                    <span class="font-medium text-green-600">85%</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Trust</span>
+                                    <span class="font-medium text-blue-600">70%</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Anticipation</span>
+                                    <span class="font-medium text-yellow-600">60%</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Disgust</span>
+                                    <span class="font-medium text-gray-600">15%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-medium text-gray-700 mb-3 flex items-center">
+                                <i class="fas fa-key text-purple-400 mr-2"></i> Key Phrases
+                            </h3>
+                            <div id="keywordsList" class="flex flex-wrap gap-2">
+                                <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">love this product</span>
+                                <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">transformed workflow</span>
+                                <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm">exceptional service</span>
+                                <span class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm">minor issues</span>
+                                <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm">highly recommend</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-10 flex justify-center space-x-6">
+            <button class="bg-gradient-to-r from-blue-500 to-purple-600 hover:opacity-90 text-white font-medium py-3 px-8 rounded-lg transition flex items-center">
+                <i class="fas fa-download mr-2"></i> Download Report (PDF)
+            </button>
+            <button class="bg-gradient-to-r from-green-500 to-teal-600 hover:opacity-90 text-white font-medium py-3 px-8 rounded-lg transition flex items-center">
+                <i class="fas fa-share-alt mr-2"></i> Share Results
+            </button>
+            <button class="bg-gradient-to-r from-gray-600 to-gray-800 hover:opacity-90 text-white font-medium py-3 px-8 rounded-lg transition flex items-center">
+                <i class="fas fa-history mr-2"></i> View History
+            </button>
+        </div>
+
+        <!-- Footer Note -->
+        <div class="mt-12 text-center text-gray-500 text-sm">
+            <p><i class="fas fa-info-circle mr-1"></i> This tool uses advanced AI algorithms to analyze sentiment. Results are for guidance purposes only.</p>
+            <p class="mt-2">© 2026 AI Toolkit Platform. All rights reserved. | <a href="/privacy" class="text-blue-500 hover:underline">Privacy Policy</a> | <a href="/terms" class="text-blue-500 hover:underline">Terms of Service</a> | <a href="/help" class="text-blue-500 hover:underline">Help</a></p>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const textInput = document.getElementById('textInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const sampleBtn = document.getElementById('sampleBtn');
+        
+        // Stats Elements
+        const totalChars = document.getElementById('totalChars');
+        const totalWords = document.getElementById('totalWords');
+        const totalSentences = document.getElementById('totalSentences');
+        const readingTime = document.getElementById('readingTime');
+        
+        // Result Elements
+        const sentimentScore = document.getElementById('sentimentScore');
+        const sentimentBar = document.getElementById('sentimentBar');
+        const sentimentLabel = document.getElementById('sentimentLabel');
+        const positivePercent = document.getElementById('positivePercent');
+        const neutralPercent = document.getElementById('neutralPercent');
+        const negativePercent = document.getElementById('negativePercent');
+        const confidenceLevel = document.getElementById('confidenceLevel');
+        const subjectivity = document.getElementById('subjectivity');
+        
+        // Chart Variable
+        let sentimentChart;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStats();
+            initializeChart();
+            
+            // Set up event listeners
+            clearBtn.addEventListener('click', clearText);
+            sampleBtn.addEventListener('click', loadSampleText);
+            textInput.addEventListener('input', updateStats);
+        });
+
+        // Update Text Statistics
+        function updateStats() {
+            const text = textInput.value;
+            
+            // Character count
+            totalChars.textContent = text.length;
+            
+            // Word count
+            const words = text.trim().split(/\s+/).filter(word => word.length > 0);
+            totalWords.textContent = words.length;
+            
+            // Sentence count (simple approximation)
+            const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+            totalSentences.textContent = sentences.length;
+            
+            // Reading time (average 200 words per minute)
+            const minutes = words.length / 200;
+            readingTime.textContent = minutes < 1 ? 
+                '< 1 min' : 
+                `${Math.ceil(minutes)} min`;
+        }
+
+        // Analyze Sentiment Function
+        function initializeChart() {
+            const ctx = document.getElementById('sentimentChart').getContext('2d');
+            sentimentChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Positive', 'Neutral', 'Negative'],
+                    datasets: [{
+                        data: [0, 0, 0],
+                        backgroundColor: [
+                            '#43e97b',
+                            '#a3bded',
+                            '#fa709a'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.label}: ${context.parsed}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update Chart Data
+        function updateChart(positive, neutral, negative) {
+            sentimentChart.data.datasets[0].data = [positive, neutral, negative];
+            sentimentChart.update();
+        }
+
+        // Update Insights (Emotions & Keywords)
+        function updateInsights(text) {
+            // Simple emotion detection based on keywords (in real app, use NLP API)
+            const emotions = [
+                { name: 'Joy', value: Math.round(Math.random() * 30 + 70) },
+                { name: 'Trust', value: Math.round(Math.random() * 30 + 60) },
+                { name: 'Anticipation', value: Math.round(Math.random() * 30 + 50) },
+                { name: 'Surprise', value: Math.round(Math.random() * 40 + 30) },
+                { name: 'Sadness', value: Math.round(Math.random() * 20 + 10) },
+                { name: 'Fear', value: Math.round(Math.random() * 20 + 10) },
+                { name: 'Anger', value: Math.round(Math.random() * 15 + 5) },
+                { name: 'Disgust', value: Math.round(Math.random() * 10 + 5) }
+            ];
+            
+            // Sort by value and take top 4
+            emotions.sort((a, b) => b.value - a.value);
+            const topEmotions = emotions.slice(0, 4);
+            
+            // Update emotions list
+            const emotionsList = document.getElementById('emotionsList');
+            emotionsList.innerHTML = '';
+            topEmotions.forEach(emotion => {
+                const div = document.createElement('div');
+                div.className = 'flex justify-between';
+                div.innerHTML = `
+                    <span>${emotion.name}</span>
+                    <span class="font-medium" style="color: ${getEmotionColor(emotion.name)}">${emotion.value}%</span>
+                `;
+                emotionsList.appendChild(div);
+            });
+            
+            // Extract simple keywords (in real app, use proper NLP)
+            const words = text.toLowerCase().split(/\s+/).filter(word => word.length > 4);
+            const wordFreq = {};
+            words.forEach(word => {
+                wordFreq[word] = (wordFreq[word] || 0) + 1;
+            });
+            
+            const sortedWords = Object.keys(wordFreq).sort((a, b) => wordFreq[b] - wordFreq[a]);
+            const topKeywords = sortedWords.slice(0, 8);
+            
+            // Update keywords list
+            const keywordsList = document.getElementById('keywordsList');
+            keywordsList.innerHTML = '';
+            const colors = ['blue', 'green', 'purple', 'red', 'yellow', 'indigo', 'pink', 'teal'];
+            topKeywords.forEach((keyword, index) => {
+                const span = document.createElement('span');
+                span.className = `bg-${colors[index % colors.length]}-100 text-${colors[index % colors.length]}-800 px-3 py-1 rounded-full text-sm`;
+                span.textContent = keyword;
+                keywordsList.appendChild(span);
+            });
+        }
+
+        // Get Color for Emotion
+        function getEmotionColor(emotion) {
+            const colors = {
+                'Joy': '#10b981',
+                'Trust': '#3b82f6',
+                'Anticipation': '#f59e0b',
+                'Surprise': '#8b5cf6',
+                'Sadness': '#6b7280',
+                'Fear': '#ef4444',
+                'Anger': '#dc2626',
+                'Disgust': '#7c3aed'
+            };
+            return colors[emotion] || '#6b7280';
+        }
+
+        // Clear Text
+        function clearText() {
+            textInput.value = '';
+            updateStats();
+            resetResults();
+        }
+
+        // Load Sample Text
+        function loadSampleText() {
+            const sampleTexts = [
+                "I am absolutely thrilled with the service! The team went above and beyond to help me. The product quality is outstanding and worth every penny. Highly recommended!",
+                "The experience was terrible. I waited for hours and nobody helped me. The product broke after just one use. I want my money back immediately.",
+                "It was an average experience. Some things were good, others could be improved. The delivery was on time but the packaging was damaged.",
+                "This is the best decision I've made this year! The customer support team is phenomenal. The features are exactly what I needed. 10/10 would buy again!",
+                "Extremely disappointed. The item didn't match the description at all. Communication was poor and resolution took weeks. Will not purchase again."
+            ];
+            
+            const randomText = sampleTexts[Math.floor(Math.random() * sampleTexts.length)];
+            textInput.value = randomText;
+            updateStats();
+        }
+
+        // Reset Results
+        function resetResults() {
+            sentimentScore.textContent = '0%';
+            sentimentBar.style.width = '0%';
+            sentimentLabel.className = 'inline-block px-6 py-3 rounded-full text-white font-bold text-lg gradient-neutral';
+            sentimentLabel.innerHTML = '<i class="fas fa-meh mr-2"></i> Neutral';
+            
+            positivePercent.textContent = '0%';
+            neutralPercent.textContent = '0%';
+            negativePercent.textContent = '0%';
+            
+            confidenceLevel.textContent = '0%';
+            subjectivity.textContent = 'Low';
+            
+            updateChart(0, 0, 0);
+            
+            document.getElementById('emotionsList').innerHTML = `
+                <div class="text-center text-gray-500 py-4">
+                    <i class="fas fa-chart-bar text-2xl mb-2"></i>
+                    <p>Enter text to see emotions analysis</p>
+                </div>
+            `;
+            
+            document.getElementById('keywordsList').innerHTML = `
+                <div class="text-center text-gray-500 py-4 w-full">
+                    <i class="fas fa-key text-2xl mb-2"></i>
+                    <p>Enter text to extract keywords</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Toolkit - All-in-One AI Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 60px;
+            background: rgba(15, 12, 41, 0.95);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(157, 80, 187, 0.3);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: #9d50bb;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(90deg, #9d50bb, #6e48aa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 35px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #ddd;
+            text-decoration: none;
+            font-size: 1.05rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: #ffffff;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #9d50bb;
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .btn-login, .btn-signup {
+            background: linear-gradient(90deg, #9d50bb, #6e48aa);
+            color: white;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(157, 80, 187, 0.3);
+        }
+
+        .btn-login:hover, .btn-signup:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(157, 80, 187, 0.5);
+        }
+
+        .btn-login {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-login:hover {
+            background: linear-gradient(90deg, #9d50bb, #6e48aa);
+        }
+
+        /* Hero Section */
+        .hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 80px 60px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .hero-content {
+            flex: 1;
+            padding-right: 60px;
+        }
+
+        .hero h1 {
+            font-size: 3.8rem;
+            line-height: 1.2;
+            margin-bottom: 25px;
+            background: linear-gradient(90deg, #ffffff, #a78bfa, #9d50bb);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: #ccc;
+            margin-bottom: 40px;
+            line-height: 1.8;
+            max-width: 600px;
+        }
+
+        .btn-hero {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(90deg, #aa4b6b, #6b6b83, #3b8d99);
+            color: white;
+            padding: 18px 45px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 1.3rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 6px 20px rgba(170, 75, 107, 0.4);
+        }
+
+        .btn-hero:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 12px 30px rgba(170, 75, 107, 0.6);
+        }
+
+        .btn-hero i {
+            font-size: 1.2rem;
+        }
+
+        .hero-image {
+            flex: 1;
+            position: relative;
+        }
+
+        .hero-image img {
+            width: 100%;
+            border-radius: 25px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            border: 3px solid rgba(157, 80, 187, 0.3);
+            transition: transform 0.5s;
+        }
+
+        .hero-image img:hover {
+            transform: scale(1.02);
+        }
+
+        /* Features Section */
+        .features {
+            padding: 100px 60px;
+            text-align: center;
+            background: rgba(15, 12, 41, 0.7);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section-title {
+            font-size: 2.8rem;
+            margin-bottom: 20px;
+            color: #9d50bb;
+            font-weight: 700;
+        }
+
+        .section-subtitle {
+            font-size: 1.2rem;
+            color: #aaa;
+            margin-bottom: 70px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 40px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .tool-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 40px 30px;
+            transition: all 0.4s;
+            border: 1px solid rgba(157, 80, 187, 0.2);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+            color: white;
+        }
+
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(157, 80, 187, 0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .tool-card:hover::before {
+            transform: translateX(100%);
+        }
+
+        .tool-card:hover {
+            transform: translateY(-15px);
+            background: rgba(157, 80, 187, 0.15);
+            border-color: #9d50bb;
+            box-shadow: 0 20px 40px rgba(157, 80, 187, 0.3);
+        }
+
+        .tool-icon {
+            font-size: 3.5rem;
+            color: #9d50bb;
+            margin-bottom: 25px;
+            display: inline-block;
+        }
+
+        .tool-card h3 {
+            font-size: 1.7rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .tool-card p {
+            color: #bbb;
+            line-height: 1.6;
+            font-size: 1.05rem;
+            margin-bottom: 20px;
+        }
+
+        .tool-features {
+            text-align: left;
+            padding-left: 15px;
+            margin-top: 15px;
+        }
+
+        .tool-features li {
+            color: #aaa;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            list-style-type: disc;
+        }
+
+        /* Demo Section */
+        .demo-section {
+            padding: 100px 60px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .demo-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 50px;
+            border: 1px solid rgba(157, 80, 187, 0.2);
+        }
+
+        .demo-title {
+            font-size: 2.2rem;
+            color: #9d50bb;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .demo-input, .demo-output {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+        }
+
+        .demo-input h3, .demo-output h3 {
+            color: #9d50bb;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(157, 80, 187, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            color: white;
+            font-size: 1rem;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #9d50bb;
+        }
+
+        .demo-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .demo-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(90deg, #9d50bb, #6e48aa);
+            color: white;
+            font-weight: 600;
+            cursor: button;
+            transition: all 0.3s;
+        }
+
+        .demo-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(157, 80, 187, 0.4);
+        }
+
+        .demo-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .output-placeholder {
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #aaa;
+            font-style: italic;
+            border: 2px dashed rgba(157, 80, 187, 0.3);
+            border-radius: 10px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 50px 20px;
+            background: rgba(15, 12, 41, 0.95);
+        }
+
+        .footer-logo {
+            font-size: 2rem;
+            color: #9d50bb;
+            margin-bottom: 20px;
+        }
+
+        .footer-text {
+            color: #aaa;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .social {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .social a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            color: white;
+            font-size: 1.3rem;
+            transition: all 0.3s;
+        }
+
+        .social a:hover {
+            background: #9d50bb;
+            transform: translateY(-5px);
+        }
+
+        .copyright {
+            color: #777;
+            font-size: 0.95rem;
+            margin-top: 20px;
+        }
+
+        /* Tool Badges */
+        .tool-badge {
+            display: inline-block;
+            background: rgba(157, 80, 187, 0.2);
+            color: #9d50bb;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+
+        /* Stats Section */
+        .stats-section {
+            padding: 60px;
+            text-align: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 20px;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            color: #9d50bb;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            color: #aaa;
+            margin-top: 10px;
+        }
+
+        /* Login/Signup Modal */
+        .auth-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-container {
+            background: rgba(15, 12, 41, 0.95);
+            padding: 50px;
+            border-radius: 25px;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid rgba(157, 80, 187, 0.3);
+            backdrop-filter: blur(15px);
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid rgba(157, 80, 187, 0.3);
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            color: #aaa;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .auth-tab.active {
+            color: #9d50bb;
+            border-bottom: 3px solid #9d50bb;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .auth-form input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(157, 80, 187, 0.3);
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .auth-form input:focus {
+            outline: none;
+            border-color: #9d50bb;
+        }
+
+        .auth-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(90deg, #9d50bb, #6e48aa);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .auth-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(157, 80, 187, 0.4);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: #aaa;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            color: #9d50bb;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .hero {
+                flex-direction: column;
+                text-align: center;
+                padding: 60px 30px;
+            }
+            .hero-content {
+                padding-right: 0;
+                margin-bottom: 60px;
+            }
+            .hero h1 {
+                font-size: 3rem;
+            }
+            .navbar {
+                padding: 20px 30px;
+            }
+            .nav-links {
+                gap: 25px;
+            }
+            .demo-grid {
+                grid-template-columns: 1fr;
+            }
+            .btn-login, .btn-signup {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            .hero p {
+                font-size: 1.1rem;
+            }
+            .section-title {
+                font-size: 2.2rem;
+            }
+            .nav-links {
+                gap: 15px;
+                font-size: 0.9rem;
+            }
+            .features, .demo-section {
+                padding: 60px 20px;
+            }
+            .nav-links {
+                display: flex;
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar {
+                flex-direction: column;
+                gap: 20px;
+                padding: 15px;
+            }
+            .nav-links {
+                width: 100%;
+                justify-content: center;
+            }
+            .btn-login, .btn-signup {
+                padding: 8px 15px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div style="max-width:900px;margin:16px auto 0;padding:0 16px;">
+            {% for category, message in messages %}
+                <div style="padding:12px 16px;border-radius:8px;margin-bottom:8px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">{{ message }}</div>
+            {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-robot"></i>
+            <h1>AI Toolkit</h1>
+        </div>
+        <div class="nav-links">
+            <a href="#tools"><i class="fas fa-tools"></i> AI Tools</a>
+            <a href="#demo"><i class="fas fa-play-circle"></i> Live Demo</a>
+            <a href="/login" class="btn-login"><i class="fas fa-sign-in-alt"></i> Login</a>
+            <a href="/signup" class="btn-signup"><i class="fas fa-user-plus"></i> Sign Up Free</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>All-in-One AI Platform for Smart Work</h1>
+            <p>Image Generator, Resume Builder, Content Writer, Grammar Checker, Sentiment Analysis, and 10+ powerful AI tools . Professional results in minutes.</p>
+            <a href="#tools" class="btn-hero">
+                <i class="fas fa-rocket"></i> Explore All Tools
+            </a>
+            <div style="margin-top: 30px; display: flex; gap: 15px;">
+                <a href="/login" class="btn-login" style="padding: 12px 25px;"><i class="fas fa-sign-in-alt"></i> Existing User? Login Here</a>
+                <a href="/signup" class="btn-signup" style="padding: 12px 25px;"><i class="fas fa-user-plus"></i> New User? Sign Up Free</a>
+            </div>
+        </div>
+        <div class="hero-image">
+            <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800&q=80" alt="AI Platform Dashboard">
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">9</div>
+                <div class="stat-label">AI Tools</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">100</div>
+                <div class="stat-label">Free credits on signup</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">Demo</div>
+                <div class="stat-label">Mode included, no key needed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">1</div>
+                <div class="stat-label">Dashboard for all tools</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="tools">
+        <h2 class="section-title">All AI Tools</h2>
+        <p class="section-subtitle">Click on any tool to start using it instantly</p>
+        
+        <div class="tools-grid">
+            <!-- Image Generator -->
+            <a href="/image-generator" class="tool-card">
+                <div class="tool-icon">
+                    <i class="fas fa-image"></i>
+                </div>
+                <h3>AI Image Generator</h3>
+                <p>Create stunning, high-quality images from text descriptions using advanced AI models.</p>
+                <div class="tool-features">
+                    <li>Text-to-Image generation</li>
+                    <li>Multiple art styles</li>
+                    <li>High resolution output</li>
+                    <li>Customizable parameters</li>
+                </div>
+                <div class="tool-badge">Try Now →</div>
+            </a>
+            
+            <!-- Resume Builder -->
+            <a href="/resume-maker" class="tool-card">
+                <div class="tool-icon">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <h3>Resume / CV Builder</h3>
+                <p>Create professional, ATS-friendly resumes with intelligent templates and suggestions.</p>
+                <div class="tool-features">
+                    <li>ATS-friendly templates</li>
+                    <li>AI-powered suggestions</li>
+                    <li>Export to PDF/Word</li>
+                    <li>Customizable sections</li>
+                </div>
+                <div class="tool-badge">Create Resume →</div>
+            </a>
+            
+            <!-- Chatbot -->
+            <a href="/chatbot" class="tool-card">
+                <div class="tool-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h3>AI Chat Assistant</h3>
+                <p>24/7 intelligent assistant for answering questions, brainstorming, and problem-solving.</p>
+                <div class="tool-features">
+                    <li>Natural conversations</li>
+                    <li>Code generation</li>
+                    <li>Creative writing</li>
+                    <li>Research assistance</li>
+                </div>
+                <div class="tool-badge">Chat Now →</div>
+            </a>
+            
+            <!-- Grammar Checker -->
+            <a href="/grammar_fixer" class="tool-card">
+                <div class="tool-icon">
+                    <i class="fas fa-spell-check"></i>
+                </div>
+                <h3>Grammar & Spell Checker</h3>
+                <p>Check grammar, spelling, punctuation, and style with detailed suggestions and corrections.</p>
+                <div class="tool-features">
+                    <li>Grammar checking</li>
+                    <li>Spell checking</li>
+                    <li>Style improvements</li>
+                    <li>Plagiarism detection</li>
+                </div>
+                <div class="tool-badge">Check Text →</div>
+            </a>
+            
+            <!-- Sentiment Analysis -->
+            <a href="/sentiment" class="tool-card">
+                <div class="tool-icon">
+                    <i class="fas fa-smile"></i>
+                </div>
+                <h3>Sentiment Analysis</h3>
+                <p>Analyze text sentiment (positive/negative/neutral) with detailed emotion detection.</p>
+                <div class="tool-features">
+                    <li>Emotion detection</li>
+                    <li>Tone analysis</li>
+                    <li>Visual charts</li>
+                    <li>Real-time analysis</li>
+                </div>
+                <div class="tool-badge">Analyze Now →</div>
+            </a>
+            
+            <!-- Paraphrasing Tool -->
+            <a href="/paraphraser" class="tool-card">
+                <div class="tool-icon">
+                    <i class="fas fa-sync-alt"></i>
+                </div>
+                <h3>AI Paraphrasing Tool</h3>
+                <p>Rewrite text in different styles while preserving meaning. Avoid plagiarism easily.</p>
+                <div class="tool-features">
+                    <li>Multiple writing styles</li>
+                    <li>Tone adjustment</li>
+                    <li>Plagiarism removal</li>
+                    <li>Creative rewrites</li>
+                </div>
+                <div class="tool-badge">Paraphrase Now →</div>
+            </a>
+            
+            <!-- Summarizer -->
+            <a href="/summarizer" class="tool-card">
+                <div class="tool-icon">
+                    <i class="fas fa-file-contract"></i>
+                </div>
+                <h3>Text Summarizer</h3>
+                <p>Summarize long articles, documents, and texts into concise, meaningful summaries.</p>
+                <div class="tool-features">
+                    <li>Key points extraction</li>
+                    <li>Adjustable length</li>
+                    <li>Bullet points option</li>
+                    <li>Multiple languages</li>
+                </div>
+                <div class="tool-badge">Summarize Now →</div>
+            </a>
+            
+            <!-- PDF Tools -->
+            <a href="/pdf" class="tool-card">
+                <div class="tool-icon">
+                    <i class="fas fa-file-pdf"></i>
+                </div>
+                <h3>PDF AI Tools</h3>
+                <p>Extract text, summarize, translate, and analyze PDF documents with AI.</p>
+                <div class="tool-features">
+                    <li>PDF text extraction</li>
+                    <li>Document summarization</li>
+                    <li>Text translation</li>
+                    <li>Batch processing</li>
+                </div>
+                <div class="tool-badge">Process PDF →</div>
+            </a>
+            
+            <!-- Keyword Extractor -->
+            <a href="/keywords" class="tool-card">
+                <div class="tool-icon">
+                    <i class="fas fa-key"></i>
+                </div>
+                <h3>Keyword Extractor</h3>
+                <p>Extract keywords, key phrases, and entities from any text for SEO and analysis.</p>
+                <div class="tool-features">
+                    <li>Keyword extraction</li>
+                    <li>Entity recognition</li>
+                    <li>Frequency analysis</li>
+                    <li>SEO optimization</li>
+                </div>
+                <div class="tool-badge">Extract Now →</div>
+            </a>
+            
+            <!-- All Tools -->
+            <a href="/all-tools" class="tool-card">
+                <div class="tool-icon">
+                    <i class="fas fa-tools"></i>
+                </div>
+                <h3>Browse All Tools</h3>
+                <p>Access all AI tools in one place. Choose from 9 powerful AI tools for your needs.</p>
+                <div class="tool-features">
+                    <li>All tools in one dashboard</li>
+                    <li>Easy navigation</li>
+                    <li>Tool categories</li>
+                    <li>Quick access</li>
+                </div>
+                <div class="tool-badge">Browse All →</div>
+            </a>
+        </div>
+    </section>
+
+    <!-- Live Demo Section -->
+    <section class="demo-section" id="demo">
+        <div class="demo-container">
+            <h2 class="demo-title">Live AI Demo - Try Any Tool</h2>
+            <div class="demo-grid">
+                <div class="demo-input">
+                    <h3><i class="fas fa-keyboard"></i> Input Text</h3>
+                    <textarea id="demoInput" placeholder="Enter text to analyze, summarize, paraphrase, or check grammar...">Artificial intelligence is transforming the way we work and create content. With AI tools, we can generate images, write articles, check grammar, and analyze sentiment automatically. This technology saves time and improves productivity significantly.</textarea>
+                    <div class="demo-buttons">
+                        <button class="demo-btn" onclick="processText('grammar')"><i class="fas fa-spell-check"></i> Check Grammar</button>
+                        <button class="demo-btn" onclick="processText('sentiment')"><i class="fas fa-smile"></i> Analyze Sentiment</button>
+                        <button class="demo-btn secondary" onclick="processText('summarize')"><i class="fas fa-file-contract"></i> Summarize</button>
+                        <button class="demo-btn secondary" onclick="processText('paraphrase')"><i class="fas fa-sync-alt"></i> Paraphrase</button>
+                    </div>
+                </div>
+                <div class="demo-output">
+                    <h3><i class="fas fa-file-alt"></i> AI Output</h3>
+                    <div id="demoOutput" class="output-placeholder">
+                        <div>
+                            <i class="fas fa-robot fa-2x mb-3"></i><br>
+                            AI output will appear here
+                        </div>
+                    </div>
+                    <div class="demo-buttons">
+                        <button class="demo-btn" onclick="copyOutput()"><i class="fas fa-copy"></i> Copy Text</button>
+                        <button class="demo-btn secondary" onclick="clearOutput()"><i class="fas fa-trash"></i> Clear</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                <p style="color: #aaa; margin-bottom: 15px;">Want full access to all tools? Create a free account!</p>
+                <div style="display: flex; gap: 15px; justify-content: center;">
+                    <a href="/login" class="btn-login" style="padding: 12px 30px;"><i class="fas fa-sign-in-alt"></i> Login to Dashboard</a>
+                    <a href="/signup" class="btn-signup" style="padding: 12px 30px;"><i class="fas fa-user-plus"></i> Sign Up Free</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-logo">
+            <i class="fas fa-robot"></i>
+        </div>
+        <p class="footer-text">Transform your workflow with AI-powered tools</p>
+        
+        <div class="social">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#"><i class="fab fa-github"></i></a>
+        </div>
+        
+        <div style="margin: 20px 0;">
+            <a href="/login" class="btn-login" style="padding: 8px 20px; margin-right: 10px;"><i class="fas fa-sign-in-alt"></i> Login</a>
+            <a href="/signup" class="btn-signup" style="padding: 8px 20px;"><i class="fas fa-user-plus"></i> Sign Up</a>
+        </div>
+        
+        <p class="copyright">© 2026 AI Toolkit. All rights reserved.</p>
+        <p style="margin-top: 10px; font-size: 14px;">
+            <a href="/terms" style="color: #aaa; margin: 0 10px;">Terms of Service</a>
+            <a href="/privacy" style="color: #aaa; margin: 0 10px;">Privacy Policy</a>
+            <a href="/help" style="color: #aaa; margin: 0 10px;">Help</a>
+        </p>
+    </footer>
+
+    <!-- Login/Signup Modal -->
+    <div id="authModal" class="auth-modal">
+        <div class="auth-container">
+            <div class="close-modal" onclick="closeAuthModal()">✕</div>
+            
+            <div class="auth-tabs">
+                <div class="auth-tab active" onclick="switchAuthTab('login')">Login</div>
+                <div class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</div>
+            </div>
+            
+            <div id="loginForm" class="auth-form active">
+                <h3 style="color: #9d50bb; margin-bottom: 20px; text-align: center;">Login to Your Account</h3>
+                <form id="loginFormElement" method="POST" action="/login">
+                    <input type="email" name="email" placeholder="Email Address" required>
+                    <input type="password" name="password" placeholder="Password" required>
+                    <button type="submit" class="auth-submit">Login to Dashboard</button>
+                </form>
+                <p style="color: #aaa; text-align: center; margin-top: 15px; font-size: 0.9rem;">
+                    Don't have an account? <a href="javascript:void(0)" onclick="switchAuthTab('signup')" style="color: #9d50bb;">Sign up here</a>
+                </p>
+            </div>
+            
+            <div id="signupForm" class="auth-form">
+                <h3 style="color: #9d50bb; margin-bottom: 20px; text-align: center;">Create Free Account</h3>
+                <form id="signupFormElement" method="POST" action="/signup">
+                    <input type="text" name="full_name" placeholder="Full Name" required>
+                    <input type="email" name="email" placeholder="Email Address" required>
+                    <input type="password" name="password" placeholder="Password" required>
+                    <input type="password" name="confirm_password" placeholder="Confirm Password" required>
+                    <button type="submit" class="auth-submit">Create Free Account</button>
+                </form>
+                <p style="color: #aaa; text-align: center; margin-top: 15px; font-size: 0.9rem;">
+                    Already have an account? <a href="javascript:void(0)" onclick="switchAuthTab('login')" style="color: #9d50bb;">Login here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add animation on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe tool cards
+        document.querySelectorAll('.tool-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(card);
+        });
+
+        // Demo Functions
+        // Landing-page demo: no fake AI results. Visitors log in to use the real tools.
+        function processText(action) {
+            const input = document.getElementById('demoInput').value;
+            const output = document.getElementById('demoOutput');
+            if (!input.trim()) {
+                alert('Please enter some text first!');
+                return;
+            }
+            output.innerHTML = '<div style="text-align:center;padding:20px;">This is only a preview. <a href="/login" style="color:#9d50bb;text-decoration:underline;">Log in</a> to use the real AI tools.</div>';
+            output.style.color = 'white';
+            output.style.textAlign = 'left';
+            output.style.padding = '20px';
+            output.style.border = 'none';
+        }
+
+        function copyOutput() {
+            const output = document.getElementById('demoOutput');
+            const text = output.innerText;
+            
+            if (text.includes('AI output will appear here')) {
+                alert('No output to copy!');
+                return;
+            }
+            
+            navigator.clipboard.writeText(text)
+                .then(() => {
+                    alert('Output copied to clipboard!');
+                })
+                .catch(err => {
+                    console.error('Copy failed:', err);
+                });
+        }
+
+        function clearOutput() {
+            const output = document.getElementById('demoOutput');
+            output.innerHTML = '<div><i class="fas fa-robot fa-2x mb-3"></i><br>AI output will appear here</div>';
+            output.style.color = '#aaa';
+            output.style.textAlign = 'center';
+            output.style.padding = '0';
+            output.style.border = '2px dashed rgba(157, 80, 187, 0.3)';
+        }
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Auth Modal Functions
+        function openAuthModal(tab = 'login') {
+            document.getElementById('authModal').style.display = 'flex';
+            switchAuthTab(tab);
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').style.display = 'none';
+        }
+
+        function switchAuthTab(tab) {
+            // Update tabs
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+            
+            // Activate selected tab
+            if (tab === 'login') {
+                document.querySelector('.auth-tab:nth-child(1)').classList.add('active');
+                document.getElementById('loginForm').classList.add('active');
+            } else {
+                document.querySelector('.auth-tab:nth-child(2)').classList.add('active');
+                document.getElementById('signupForm').classList.add('active');
+            }
+        }
+
+        // Close modal on outside click
+        document.getElementById('authModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeAuthModal();
+            }
+        });
+
+        // Add quick auth buttons in hero
+        document.addEventListener('DOMContentLoaded', function() {
+            // You can add quick auth functionality here
+            console.log('AI Toolkit Platform Loaded');
+        });
+    </script>
+</body>
+</html>

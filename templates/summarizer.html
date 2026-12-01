@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📝 Text Summarizer - AI Tools</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom CSS without errors */
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-shadow {
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .input-area {
+            min-height: 300px;
+        }
+        
+        .output-area {
+            min-height: 300px;
+        }
+        
+        .char-count {
+            color: #64748b;
+            font-size: 14px;
+        }
+        
+        .flash-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+        
+        .flash-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+        
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-4">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="gradient-bg text-white rounded-t-2xl p-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold">📝 Text Summarizer</h1>
+                    <p class="text-gray-200 mt-2">Summarize long texts into concise versions</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="bg-white/20 px-4 py-2 rounded-full">
+                        <span class="font-bold">Credits:</span> 
+                        <span id="credits-display">{{ credits }}</span>
+                    </div>
+                    <div class="bg-yellow-500/20 px-4 py-2 rounded-full">
+                        <span class="font-bold">Cost:</span> 1 credit
+                    </div>
+                    <a href="/dashboard" class="bg-white/20 px-4 py-2 rounded-lg hover:bg-white/30 transition">🏠 Dashboard</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Container -->
+        <div class="bg-white card-shadow rounded-b-2xl p-6">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="mb-6">
+                        {% for category, message in messages %}
+                            <div class="flash-{{ category }} p-4 rounded mb-2">
+                                {% if category == 'success' %} ✅ {% else %} ⚠️ {% endif %}
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            
+            <!-- Two Column Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Left: Input Section -->
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-2xl font-bold text-gray-800">📥 Your Text Input</h2>
+                        <button onclick="clearInput()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2">
+                            🗑️ Clear
+                        </button>
+                    </div>
+                    
+                    <form id="summarizer-form" method="POST" class="space-y-4">
+                        <div class="relative">
+                            <textarea 
+                                id="text-input" 
+                                name="text" 
+                                rows="12"
+                                class="w-full p-4 border-2 border-gray-300 rounded-lg input-area focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition"
+                                placeholder="Paste or type your text here... (Minimum 50 characters for best results)"
+                                minlength="50"
+                                oninput="updateCharCount()"
+                            >{% if last_input %}{{ last_input }}{% endif %}</textarea>
+                            <div id="char-count" class="char-count text-right mt-2">0 characters</div>
+                        </div>
+                        
+                        <!-- Options -->
+                        <div class="bg-gray-50 p-4 rounded-lg space-y-4">
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">📏 Summary Length</label>
+                                <select name="length" class="w-full p-3 border border-gray-300 rounded-lg focus:border-blue-500">
+                                    <option value="short">Short (1-2 sentences)</option>
+                                    <option value="medium" selected>Medium (Key points)</option>
+                                    <option value="detailed">Detailed (Comprehensive)</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">🎯 Focus</label>
+                                <select name="focus" class="w-full p-3 border border-gray-300 rounded-lg focus:border-blue-500">
+                                    <option value="main">Main Ideas Only</option>
+                                    <option value="key" selected>Key Points</option>
+                                    <option value="all">All Important Details</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <button 
+                            type="submit" 
+                            id="submit-btn"
+                            class="w-full gradient-bg text-white py-4 rounded-lg font-bold text-lg hover:opacity-90 transition flex items-center justify-center space-x-2"
+                        >
+                            <span>🤖 Generate AI Summary</span>
+                            <span id="loading-spinner" class="hidden">
+                                <div class="loading-spinner"></div>
+                            </span>
+                        </button>
+                    </form>
+                    
+                    <!-- Preview -->
+                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                        <h3 class="font-bold text-blue-800 mb-2">👁️ Preview</h3>
+                        <div id="preview-text" class="text-gray-600 italic">
+                            Start typing to see a preview...
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right: Output Section -->
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-2xl font-bold text-gray-800">🤖 AI Summary Output</h2>
+                        {% if last_input_time %}
+                        <span class="text-gray-500 text-sm">Last: {{ last_input_time }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="output-area bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg p-4">
+                        {% if last_output %}
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-start">
+                                    <h3 class="text-xl font-bold text-gray-800">📋 Summary</h3>
+                                    <span class="text-sm text-gray-500">{{ last_input_time }}</span>
+                                </div>
+                                
+                                <div class="bg-white p-4 rounded-lg border border-gray-200 whitespace-pre-line">
+                                    {{ last_output|safe }}
+                                </div>
+                                
+                                <div class="grid grid-cols-3 gap-4 text-center">
+                                    <div class="bg-blue-100 p-3 rounded-lg">
+                                        <div class="text-2xl font-bold text-blue-700" id="input-length">{{ last_input|length }}</div>
+                                        <div class="text-sm text-blue-600">Input Length</div>
+                                    </div>
+                                    <div class="bg-green-100 p-3 rounded-lg">
+                                        <div class="text-2xl font-bold text-green-700" id="output-length">{{ last_output|length }}</div>
+                                        <div class="text-sm text-green-600">Output Length</div>
+                                    </div>
+                                    <div class="bg-purple-100 p-3 rounded-lg">
+                                        <div class="text-2xl font-bold text-purple-700" id="response-time">
+                                            {% if response_time %}{{ response_time }}{% else %}—{% endif %}
+                                        </div>
+                                        <div class="text-sm text-purple-600">Response Time</div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="flex flex-col items-center justify-center h-full text-gray-500">
+                                <div class="text-6xl mb-4">✨</div>
+                                <h3 class="text-xl font-bold mb-2">Your AI summary will appear here</h3>
+                                <p>Enter text and click "Generate AI Summary"</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <button 
+                            onclick="copyOutput()" 
+                            class="bg-green-500 hover:bg-green-600 text-white py-3 rounded-lg font-bold flex items-center justify-center space-x-2"
+                        >
+                            📋 Copy Output
+                        </button>
+                        <button 
+                            onclick="saveOutput()" 
+                            class="bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-lg font-bold flex items-center justify-center space-x-2"
+                        >
+                            💾 Save as Text
+                        </button>
+                    </div>
+                    
+                    <!-- Text-to-Speech -->
+                    <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                        <h3 class="font-bold text-yellow-800 mb-2">🔊 Text-to-Speech</h3>
+                        <div class="flex space-x-4">
+                            <button 
+                                onclick="speakSummary()" 
+                                class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2"
+                            >
+                                🔊 Listen to Summary
+                            </button>
+                            <button 
+                                onclick="stopSpeaking()" 
+                                class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2"
+                            >
+                                ⏹️ Stop
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- History Section -->
+            <div class="mt-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">📜 Recent History</h2>
+                <div id="history-container" class="bg-gray-50 p-4 rounded-lg">
+                    <!-- History will be loaded here -->
+                    <div class="text-center text-gray-500 py-8">
+                        <div class="text-4xl mb-2">📊</div>
+                        <p>No history yet. Process some text to see it here!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let speechSynthesis = window.speechSynthesis;
+        let currentUtterance = null;
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Update character count if there's existing text
+            updateCharCount();
+            
+            // Set up real-time preview
+            const textInput = document.getElementById('text-input');
+            if (textInput) {
+                textInput.addEventListener('input', function() {
+                    updateCharCount();
+                    showPreview();
+                });
+                
+                // Initial preview
+                showPreview();
+            }
+            
+            // Form submission
+            const form = document.getElementById('summarizer-form');
+            if (form) {
+                form.addEventListener('submit', handleFormSubmit);
+            }
+            
+            // Load history
+            loadHistory();
+        });
+        
+        // Update character count
+        function updateCharCount() {
+            const textarea = document.getElementById('text-input');
+            const charCount = document.getElementById('char-count');
+            
+            if (textarea && charCount) {
+                const length = textarea.value.length;
+                charCount.textContent = `${length} characters`;
+                
+                // Color coding
+                if (length < 50) {
+                    charCount.style.color = '#ef4444';
+                } else if (length < 200) {
+                    charCount.style.color = '#f59e0b';
+                } else {
+                    charCount.style.color = '#10b981';
+                }
+            }
+        }
+        
+        // Show real-time preview
+        function showPreview() {
+            const textarea = document.getElementById('text-input');
+            const preview = document.getElementById('preview-text');
+            
+            if (!textarea || !preview) return;
+            
+            const text = textarea.value.trim();
+            if (text.length === 0) {
+                preview.innerHTML = 'Start typing to see a preview...';
+                preview.style.color = '#64748b';
+                preview.style.fontStyle = 'italic';
+            } else {
+                const previewText = text.length > 100 ? text.substring(0, 100) + '...' : text;
+                preview.innerHTML = `<strong>Preview:</strong> ${previewText}<br><small>Characters: ${text.length}</small>`;
+                preview.style.color = '#374151';
+                preview.style.fontStyle = 'normal';
+            }
+        }
+        
+        // Handle form submission
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const textarea = document.getElementById('text-input');
+            const submitBtn = document.getElementById('submit-btn');
+            const loadingSpinner = document.getElementById('loading-spinner');
+            
+            if (!textarea || !submitBtn) return;
+            
+            const text = textarea.value.trim();
+            
+            // Validation
+            if (text.length < 50) {
+                showAlert('Please enter at least 50 characters', 'error');
+                return;
+            }
+            
+            // Check credits shown on the page (the server re-checks them too)
+            const credits = parseInt(document.getElementById('credits-display').textContent);
+            if (credits < 1) {
+                showAlert('Insufficient credits! You need 1 credit for summarization.', 'error');
+                return;
+            }
+            
+            // Show loading
+            submitBtn.disabled = true;
+            loadingSpinner.classList.remove('hidden');
+            
+            try {
+                // Submit the form to the server for a real summary.
+                e.target.submit();
+
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error processing request. Please try again.', 'error');
+                submitBtn.disabled = false;
+                loadingSpinner.classList.add('hidden');
+            }
+        }
+        
+        // Clear input
+        function clearInput() {
+            const textarea = document.getElementById('text-input');
+            if (textarea) {
+                textarea.value = '';
+                updateCharCount();
+                showPreview();
+                showAlert('Input cleared', 'success');
+            }
+        }
+        
+        // Copy output to clipboard
+        async function copyOutput() {
+            const outputElement = document.querySelector('.output-area .bg-white');
+            if (!outputElement) {
+                showAlert('No output to copy', 'error');
+                return;
+            }
+            
+            const text = outputElement.textContent;
+            
+            try {
+                await navigator.clipboard.writeText(text);
+                showAlert('Output copied to clipboard!', 'success');
+            } catch (err) {
+                console.error('Copy failed:', err);
+                showAlert('Failed to copy output', 'error');
+            }
+        }
+        
+        // Save output as text file
+        function saveOutput() {
+            const outputElement = document.querySelector('.output-area .bg-white');
+            if (!outputElement) {
+                showAlert('No output to save', 'error');
+                return;
+            }
+            
+            const text = outputElement.textContent;
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            
+            a.href = url;
+            a.download = `summary-${new Date().toISOString().slice(0,10)}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showAlert('Output saved as text file!', 'success');
+        }
+        
+        // Text-to-speech
+        function speakSummary() {
+            const outputElement = document.querySelector('.output-area .bg-white');
+            if (!outputElement) {
+                showAlert('No output to speak', 'error');
+                return;
+            }
+            
+            const text = outputElement.textContent;
+            
+            // Stop any ongoing speech
+            if (speechSynthesis.speaking) {
+                speechSynthesis.cancel();
+            }
+            
+            currentUtterance = new SpeechSynthesisUtterance(text);
+            currentUtterance.rate = 1.0;
+            currentUtterance.pitch = 1.0;
+            currentUtterance.volume = 1.0;
+            
+            speechSynthesis.speak(currentUtterance);
+            
+            currentUtterance.onend = function() {
+                showAlert('Speech finished', 'success');
+            };
+            
+            currentUtterance.onerror = function(event) {
+                console.error('Speech error:', event);
+                showAlert('Speech error occurred', 'error');
+            };
+            
+            showAlert('Speaking started', 'success');
+        }
+        
+        // Stop speaking
+        function stopSpeaking() {
+            if (speechSynthesis.speaking) {
+                speechSynthesis.cancel();
+                showAlert('Speech stopped', 'info');
+            }
+        }
+        
+        // Load history from localStorage
+        function loadHistory() {
+            const historyContainer = document.getElementById('history-container');
+            if (!historyContainer) return;
+            
+            try {
+                const savedHistory = localStorage.getItem('aiHistory');
+                if (!savedHistory) return;
+                
+                const history = JSON.parse(savedHistory);
+                if (history.length === 0) return;
+                
+                let historyHTML = '<div class="space-y-3">';
+                
+                history.slice(0, 5).forEach((item, index) => {
+                    historyHTML += `
+                        <div class="bg-white p-4 rounded-lg border border-gray-200">
+                            <div class="flex justify-between text-sm text-gray-500 mb-2">
+                                <span>${item.tool} • ${item.time}</span>
+                                <span>${item.inputLength} → ${item.outputLength} chars</span>
+                            </div>
+                            <div class="text-gray-800 line-clamp-2">
+                                <strong>Input:</strong> ${item.input}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                historyHTML += '</div>';
+                historyContainer.innerHTML = historyHTML;
+                
+            } catch (error) {
+                console.error('Error loading history:', error);
+            }
+        }
+        
+        // Save to history
+        function saveToHistory(input, output) {
+            try {
+                const history = JSON.parse(localStorage.getItem('aiHistory') || '[]');
+                
+                const historyItem = {
+                    tool: 'summarizer',
+                    input: input.substring(0, 100),
+                    output: output.substring(0, 100),
+                    inputLength: input.length,
+                    outputLength: output.length,
+                    time: new Date().toLocaleTimeString()
+                };
+                
+                history.unshift(historyItem);
+                
+                // Keep only last 10 items
+                if (history.length > 10) {
+                    history.pop();
+                }
+                
+                localStorage.setItem('aiHistory', JSON.stringify(history));
+                loadHistory();
+                
+            } catch (error) {
+                console.error('Error saving history:', error);
+            }
+        }
+        
+        // Show alert message
+        function showAlert(message, type = 'info') {
+            // Remove existing alerts
+            document.querySelectorAll('.flash-message').forEach(el => el.remove());
+            
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `flash-${type} p-4 rounded mb-4 flash-message`;
+            alertDiv.innerHTML = `
+                ${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}
+                <span>${message}</span>
+                <button onclick="this.parentElement.remove()" class="float-right">✕</button>
+            `;
+            
+            // Insert at the beginning of the container
+            const container = document.querySelector('.max-w-7xl');
+            if (container) {
+                container.insertBefore(alertDiv, container.firstChild);
+            }
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+        
+        // Show loading
+        function showLoading(show) {
+            const submitBtn = document.getElementById('submit-btn');
+            const loadingSpinner = document.getElementById('loading-spinner');
+            
+            if (submitBtn && loadingSpinner) {
+                if (show) {
+                    submitBtn.disabled = true;
+                    loadingSpinner.classList.remove('hidden');
+                } else {
+                    submitBtn.disabled = false;
+                    loadingSpinner.classList.add('hidden');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

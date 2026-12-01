@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chatbot - AI Toolkit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .chat-container {
+            height: 500px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+        .user-message {
+            background-color: #dbeafe;
+            border-radius: 18px 18px 4px 18px;
+            margin-left: auto;
+            max-width: 80%;
+        }
+        .ai-message {
+            background-color: #f3f4f6;
+            border-radius: 18px 18px 18px 4px;
+            margin-right: auto;
+            max-width: 80%;
+        }
+        .message-content {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        .typing-indicator {
+            display: inline-flex;
+            align-items: center;
+            padding: 10px 15px;
+            background-color: #f3f4f6;
+            border-radius: 18px 18px 18px 4px;
+        }
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #9ca3af;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        .suggestion-chip {
+            padding: 8px 16px;
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .suggestion-chip:hover {
+            background: #e0f2fe;
+            transform: translateY(-2px);
+        }
+        .chat-timestamp {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+        .message-actions {
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .message-container:hover .message-actions {
+            opacity: 1;
+        }
+        .markdown-content pre {
+            background-color: #1f2937;
+            color: #e5e7eb;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 8px 0;
+        }
+        .markdown-content code {
+            background-color: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        .markdown-content p {
+            margin-bottom: 8px;
+        }
+        .markdown-content ul, .markdown-content ol {
+            margin-left: 20px;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div style="max-width:900px;margin:16px auto 0;padding:0 16px;">
+            {% for category, message in messages %}
+                <div style="padding:12px 16px;border-radius:8px;margin-bottom:8px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">{{ message }}</div>
+            {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    
+    <div class="max-w-6xl mx-auto mb-6">
+        <h1 class="text-2xl md:text-3xl font-bold text-center text-gray-800">
+            <i class="fas fa-robot text-blue-500 mr-2"></i>
+            AI Chat Assistant
+        </h1>
+        <p class="text-gray-600 text-center mt-2">Intelligent conversations powered by AI</p>
+        
+        <div class="flex flex-wrap gap-4 justify-center items-center mt-4">
+            <div class="p-3 bg-blue-50 rounded-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-coins text-yellow-500 mr-2"></i>
+                    <span class="font-medium">Cost: <span class="font-bold">1 credit/message</span></span>
+                </div>
+            </div>
+            
+            <div class="p-3 bg-green-50 rounded-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-brain text-green-500 mr-2"></i>
+                    {% if demo_mode %}<span class="font-medium">Mode: <span class="font-bold">Demo — sample replies, 0 credits</span></span>{% else %}<span class="font-medium">Mode: <span class="font-bold">Live AI — 1 credit/message</span></span>{% endif %}
+                </div>
+            </div>
+            
+            <div class="p-3 bg-purple-50 rounded-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-history text-purple-500 mr-2"></i>
+                    <span class="font-medium">Context: <span id="contextLength" class="font-bold">0</span> messages</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto">
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-4">
+                <!-- Sidebar for Chat History and Settings -->
+                <div class="lg:col-span-1 bg-gray-50 border-r border-gray-200 p-4">
+                    <div class="space-y-4">
+                        <div>
+                            <h3 class="font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-cog mr-2"></i>Settings
+                            </h3>
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="block text-sm text-gray-600 mb-1">AI Personality</label>
+                                    <select id="aiPersonality" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+                                        <option value="assistant">Assistant (Default)</option>
+                                        <option value="creative">Creative</option>
+                                        <option value="professional">Professional</option>
+                                        <option value="friendly">Friendly</option>
+                                        <option value="technical">Technical</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm text-gray-600 mb-1">Response Length</label>
+                                    <input type="range" id="responseLength" min="50" max="500" value="200" 
+                                           class="w-full" oninput="updateLengthValue(this.value)">
+                                    <div class="text-xs text-gray-500 flex justify-between">
+                                        <span>Short</span>
+                                        <span id="lengthValue">200 words</span>
+                                        <span>Long</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="rememberContext" checked class="mr-2">
+                                    <label for="rememberContext" class="text-sm text-gray-600">Remember conversation</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="pt-4 border-t border-gray-200">
+                            <h3 class="font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-bolt mr-2"></i>Quick Actions
+                            </h3>
+                            <div class="space-y-2">
+                                <button onclick="newChat()" 
+                                        class="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                                    <i class="fas fa-plus mr-2"></i>New Chat
+                                </button>
+                                <button onclick="exportChat()" 
+                                        class="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                                    <i class="fas fa-download mr-2"></i>Export Chat
+                                </button>
+                                <button onclick="clearChatHistory()" 
+                                        class="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                                    <i class="fas fa-trash-alt mr-2"></i>Clear History
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="pt-4 border-t border-gray-200">
+                            <h3 class="font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-lightbulb mr-2"></i>Suggested Topics
+                            </h3>
+                            <div class="space-y-2">
+                                <button onclick="useSuggestion('Explain quantum computing in simple terms')"
+                                        class="w-full text-left px-3 py-2 text-sm bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100">
+                                    Quantum Computing
+                                </button>
+                                <button onclick="useSuggestion('Write a Python function to reverse a string')"
+                                        class="w-full text-left px-3 py-2 text-sm bg-green-50 text-green-700 rounded-lg hover:bg-green-100">
+                                    Python Programming
+                                </button>
+                                <button onclick="useSuggestion('Help me write a business email')"
+                                        class="w-full text-left px-3 py-2 text-sm bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100">
+                                    Business Email
+                                </button>
+                                <button onclick="useSuggestion('Explain climate change and its effects')"
+                                        class="w-full text-left px-3 py-2 text-sm bg-yellow-50 text-yellow-700 rounded-lg hover:bg-yellow-100">
+                                    Climate Change
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Main Chat Area -->
+                <div class="lg:col-span-3">
+                    <!-- Chat Messages Container -->
+                    <div id="chatContainer" class="chat-container p-4 bg-gray-50" style="height: 400px;">
+                        <!-- Welcome Message -->
+                        <div id="welcomeMessage" class="text-center py-8">
+                            <div class="inline-block p-6 bg-white rounded-xl shadow-sm max-w-md">
+                                <div class="text-4xl mb-4">🤖</div>
+                                <h3 class="text-lg font-semibold text-gray-800 mb-2">Hello! I'm your AI Assistant</h3>
+                                <p class="text-gray-600 text-sm mb-4">How can I help you today? Ask me anything or try one of the suggested topics.</p>
+                                
+                                <div class="flex flex-wrap justify-center gap-2 mt-4">
+                                    <div class="suggestion-chip" onclick="useSuggestion('Explain AI in simple terms')">
+                                        Explain AI
+                                    </div>
+                                    <div class="suggestion-chip" onclick="useSuggestion('Write a poem about technology')">
+                                        Write a poem
+                                    </div>
+                                    <div class="suggestion-chip" onclick="useSuggestion('Help me plan my day')">
+                                        Plan my day
+                                    </div>
+                                    <div class="suggestion-chip" onclick="useSuggestion('Code a calculator in JavaScript')">
+                                        JavaScript code
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Chat Messages will be inserted here -->
+                        <div id="messagesContainer">{% for user_msg, ai_msg, ts in chat_history %}<div class="message-container mb-4"><div class="flex items-end justify-end mb-1"><div class="user-message p-3"><div class="message-content text-gray-800">{{ user_msg }}</div></div></div><div class="flex items-end mb-1"><div class="ai-message p-3"><div class="message-content markdown-content text-gray-800">{{ ai_msg }}</div></div></div></div>{% endfor %}</div>
+                    </div>
+                    
+                    <!-- Input Area -->
+                    <div class="border-t border-gray-200 p-4 bg-white">
+                        <form method="POST" id="chatForm" onsubmit="return sendMessage(event)">
+                            <div class="flex space-x-3">
+                                <div class="flex-1">
+                                    <textarea name="message" 
+                                              id="messageInput"
+                                              placeholder="Type your message here... (Shift+Enter for new line)"
+                                              rows="2" 
+                                              class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+                                              oninput="autoResize(this)"
+                                              onkeydown="handleKeyPress(event)"
+                                              required></textarea>
+                                </div>
+                                
+                                <div class="flex flex-col space-y-2">
+                                    <button type="submit" 
+                                            id="sendButton"
+                                            class="bg-blue-600 text-white px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors h-full">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                    
+                                    <button type="button" onclick="attachFile()"
+                                            class="border border-gray-300 text-gray-600 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors">
+                                        <i class="fas fa-paperclip"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-between items-center mt-3">
+                                <div class="flex space-x-4 text-sm text-gray-500">
+                                    <span id="charCount">0 characters</span>
+                                    <span id="creditCount">0 credits used</span>
+                                </div>
+                                
+                                <div class="flex space-x-2">
+                                    <button type="button" onclick="voiceInput()"
+                                            class="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">
+                                        <i class="fas fa-microphone mr-1"></i>Voice
+                                    </button>
+                                    <button type="button" onclick="stopGeneration()"
+                                            id="stopButton"
+                                            class="px-3 py-1 border border-red-300 text-red-600 rounded-lg text-sm hover:bg-red-50 hidden">
+                                        <i class="fas fa-stop mr-1"></i>Stop
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Response Actions Modal -->
+    <div id="actionsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-xl shadow-2xl w-full max-w-md">
+                <div class="p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                        <i class="fas fa-ellipsis-h text-blue-500 mr-2"></i>
+                        Message Actions
+                    </h3>
+                    
+                    <div class="space-y-2">
+                        <button onclick="copySelectedMessage()" 
+                                class="w-full text-left px-4 py-3 hover:bg-gray-50 rounded-lg flex items-center">
+                            <i class="fas fa-copy text-blue-500 mr-3"></i>
+                            <div>
+                                <div class="font-medium">Copy Message</div>
+                                <div class="text-sm text-gray-500">Copy to clipboard</div>
+                            </div>
+                        </button>
+                        
+                        <button onclick="regenerateResponse()" 
+                                class="w-full text-left px-4 py-3 hover:bg-gray-50 rounded-lg flex items-center">
+                            <i class="fas fa-redo text-green-500 mr-3"></i>
+                            <div>
+                                <div class="font-medium">Regenerate Response</div>
+                                <div class="text-sm text-gray-500">Get a new response</div>
+                            </div>
+                        </button>
+                        
+                        <button onclick="saveMessage()" 
+                                class="w-full text-left px-4 py-3 hover:bg-gray-50 rounded-lg flex items-center">
+                            <i class="fas fa-bookmark text-yellow-500 mr-3"></i>
+                            <div>
+                                <div class="font-medium">Save to Notes</div>
+                                <div class="text-sm text-gray-500">Save for later</div>
+                            </div>
+                        </button>
+                        
+                        <button onclick="translateMessage()" 
+                                class="w-full text-left px-4 py-3 hover:bg-gray-50 rounded-lg flex items-center">
+                            <i class="fas fa-language text-purple-500 mr-3"></i>
+                            <div>
+                                <div class="font-medium">Translate</div>
+                                <div class="text-sm text-gray-500">Translate to another language</div>
+                            </div>
+                        </button>
+                        
+                        <button onclick="shareMessage()" 
+                                class="w-full text-left px-4 py-3 hover:bg-gray-50 rounded-lg flex items-center">
+                            <i class="fas fa-share-alt text-red-500 mr-3"></i>
+                            <div>
+                                <div class="font-medium">Share</div>
+                                <div class="text-sm text-gray-500">Share with others</div>
+                            </div>
+                        </button>
+                    </div>
+                    
+                    <div class="mt-6 pt-4 border-t border-gray-200 flex justify-end">
+                        <button onclick="closeActionsModal()" 
+                                class="px-4 py-2 text-gray-600 hover:text-gray-800">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto mt-8 text-center">
+        <a href="/dashboard" 
+           class="inline-flex items-center text-blue-600 hover:text-blue-800 transition-colors">
+            <i class="fas fa-arrow-left mr-2"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <script>
+        let chatHistory = [];
+        let selectedMessageId = null;
+        let isGenerating = false;
+        let totalCredits = 0;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadChatHistory();
+            updateCharCount();
+            document.getElementById('messageInput').focus();
+        });
+        
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+            updateCharCount();
+        }
+        
+        function updateCharCount() {
+            const input = document.getElementById('messageInput');
+            const charCount = document.getElementById('charCount');
+            charCount.textContent = input.value.length + ' characters';
+        }
+        
+        function updateLengthValue(value) {
+            const labels = {
+                50: 'Short (50 words)',
+                150: 'Medium (150 words)',
+                300: 'Long (300 words)',
+                500: 'Very Long (500 words)'
+            };
+            document.getElementById('lengthValue').textContent = labels[value] || value + ' words';
+        }
+        
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                if (!isGenerating) {
+                    sendMessage(event);
+                }
+            }
+        }
+        
+        function sendMessage(event) {
+            event.preventDefault();
+            
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) return false;
+            
+            // Hide welcome message
+            document.getElementById('welcomeMessage').style.display = 'none';
+            
+            // Add user message to chat
+            addMessage('user', message);
+            
+            // Clear input
+            input.value = '';
+            autoResize(input);
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Show stop button
+            document.getElementById('stopButton').classList.remove('hidden');
+            isGenerating = true;
+            
+            // Real request to the server (demo replies cost 0 credits).
+            fetch('/api/chat', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({message: message})
+            })
+            .then(r => r.json())
+            .then(data => {
+                hideTypingIndicator();
+                document.getElementById('stopButton').classList.add('hidden');
+                isGenerating = false;
+                if (data.error) { showNotification(data.error, 'error'); return; }
+                addMessage('ai', data.response);
+                chatHistory.push({role: 'user', content: message, timestamp: new Date().toISOString()});
+                chatHistory.push({role: 'assistant', content: data.response, timestamp: new Date().toISOString()});
+                document.getElementById('contextLength').textContent = chatHistory.length;
+                if (data.demo) { showNotification('Demo reply \u2014 0 credits used', 'info'); }
+                scrollToBottom();
+            })
+            .catch(err => {
+                hideTypingIndicator();
+                document.getElementById('stopButton').classList.add('hidden');
+                isGenerating = false;
+                showNotification('Could not reach the server. Please try again.', 'error');
+            });
+
+            return false;
+        }
+
+        function addMessage(sender, content) {
+            const container = document.getElementById('messagesContainer');
+            const messageId = 'msg_' + Date.now();
+            const timestamp = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message-container mb-4';
+            messageDiv.id = messageId;
+            
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="flex items-end justify-end mb-1">
+                        <div class="user-message p-3">
+                            <div class="message-content text-gray-800">${escapeHtml(content)}</div>
+                        </div>
+                        <div class="ml-2 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user text-blue-600 text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="flex justify-end items-center">
+                        <span class="chat-timestamp mr-2">${timestamp}</span>
+                        <div class="message-actions">
+                            <button onclick="showActionsModal('${messageId}')" 
+                                    class="text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-ellipsis-h"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="flex items-end mb-1">
+                        <div class="mr-2 w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-robot text-green-600 text-sm"></i>
+                        </div>
+                        <div class="ai-message p-3">
+                            <div class="message-content markdown-content text-gray-800">${formatAsMarkdown(content)}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="chat-timestamp ml-10 mr-2">${timestamp}</span>
+                        <div class="message-actions">
+                            <button onclick="copyMessage('${messageId}')" 
+                                    class="text-gray-400 hover:text-blue-600 mr-2">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                            <button onclick="regenerateMessage('${messageId}')" 
+                                    class="text-gray-400 hover:text-green-600 mr-2">
+                                <i class="fas fa-redo"></i>
+                            </button>
+                            <button onclick="showActionsModal('${messageId}')" 
+                                    class="text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-ellipsis-h"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            container.appendChild(messageDiv);
+            scrollToBottom();
+            
+            return messageId;
+        }
+        
+        function showTypingIndicator() {
+            const container = document.getElementById('messagesContainer');
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typingIndicator';
+            typingDiv.className = 'flex items-end mb-4';
+            typingDiv.innerHTML = `
+                <div class="mr-2 w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                    <i class="fas fa-robot text-green-600 text-sm"></i>
+                </div>
+                <div class="typing-indicator">
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                </div>
+            `;
+            container.appendChild(typingDiv);
+            scrollToBottom();
+        }
+        
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+        
+        function scrollToBottom() {
+            const container = document.getElementById('chatContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function useSuggestion(text) {
+            document.getElementById('messageInput').value = text;
+            autoResize(document.getElementById('messageInput'));
+            document.getElementById('messageInput').focus();
+        }
+        
+        function newChat() {
+            if (chatHistory.length > 0) {
+                if (confirm('Start a new chat? Your current chat will be saved.')) {
+                    chatHistory = [];
+                    document.getElementById('messagesContainer').innerHTML = '';
+                    document.getElementById('welcomeMessage').style.display = 'block';
+                    document.getElementById('contextLength').textContent = '0';
+                    saveChatHistory();
+                    scrollToBottom();
+                }
+            }
+        }
+        
+        function clearChatHistory() {
+            if (confirm('Clear all chat history? This cannot be undone.')) {
+                chatHistory = [];
+                document.getElementById('messagesContainer').innerHTML = '';
+                document.getElementById('welcomeMessage').style.display = 'block';
+                document.getElementById('contextLength').textContent = '0';
+                totalCredits = 0;
+                document.getElementById('creditCount').textContent = '0 credits used';
+                localStorage.removeItem('chatHistory');
+                localStorage.removeItem('totalCredits');
+            }
+        }
+        
+        // Chat history is stored server-side now and rendered by the template;
+        // localStorage copies are no longer used (avoids stale/duplicated history).
+        function saveChatHistory() {}
+        function loadChatHistory() {}
+
+        function exportChat() {
+            let exportText = 'AI Chat Conversation\n';
+            exportText += '=====================\n\n';
+            
+            chatHistory.forEach((msg, index) => {
+                const timestamp = new Date(msg.timestamp).toLocaleString();
+                exportText += `${msg.role === 'user' ? 'You' : 'AI'} (${timestamp}):\n`;
+                exportText += msg.content + '\n\n';
+            });
+            
+            const blob = new Blob([exportText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `chat-${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showNotification('Chat exported successfully!', 'success');
+        }
+        
+        function stopGeneration() {
+            isGenerating = false;
+            document.getElementById('stopButton').classList.add('hidden');
+            hideTypingIndicator();
+            showNotification('Generation stopped', 'info');
+        }
+        
+        function copyMessage(messageId) {
+            const messageDiv = document.getElementById(messageId);
+            const content = messageDiv.querySelector('.message-content').textContent;
+            
+            navigator.clipboard.writeText(content)
+                .then(() => showNotification('Message copied!', 'success'))
+                .catch(err => console.error('Copy failed:', err));
+        }
+        
+        function regenerateMessage(messageId) {
+            // In a real app, this would regenerate the AI response
+            showNotification('Regenerating response...', 'info');
+        }
+        
+        function showActionsModal(messageId) {
+            selectedMessageId = messageId;
+            document.getElementById('actionsModal').classList.remove('hidden');
+        }
+        
+        function closeActionsModal() {
+            document.getElementById('actionsModal').classList.add('hidden');
+            selectedMessageId = null;
+        }
+        
+        function copySelectedMessage() {
+            if (selectedMessageId) {
+                copyMessage(selectedMessageId);
+            }
+            closeActionsModal();
+        }
+        
+        function regenerateResponse() {
+            if (selectedMessageId) {
+                regenerateMessage(selectedMessageId);
+            }
+            closeActionsModal();
+        }
+        
+        function saveMessage() {
+            showNotification('Message saved to notes!', 'success');
+            closeActionsModal();
+        }
+        
+        function translateMessage() {
+            showNotification('Translation feature coming soon!', 'info');
+            closeActionsModal();
+        }
+        
+        function shareMessage() {
+            showNotification('Share feature coming soon!', 'info');
+            closeActionsModal();
+        }
+        
+        function voiceInput() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                const recognition = new SpeechRecognition();
+                
+                recognition.lang = 'en-US';
+                recognition.interimResults = false;
+                recognition.maxAlternatives = 1;
+                
+                recognition.start();
+                
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    document.getElementById('messageInput').value = transcript;
+                    autoResize(document.getElementById('messageInput'));
+                };
+                
+                recognition.onspeechend = function() {
+                    recognition.stop();
+                };
+                
+                recognition.onerror = function(event) {
+                    showNotification('Voice recognition error: ' + event.error, 'error');
+                };
+                
+                showNotification('Listening... Speak now', 'info');
+            } else {
+                showNotification('Speech recognition not supported in your browser', 'error');
+            }
+        }
+        
+        function attachFile() {
+            showNotification('File attachment feature coming soon!', 'info');
+        }
+        
+                // (Local canned replies removed: chat now uses the real /api/chat endpoint.)
+
+        function formatAsMarkdown(text) {
+            // Simple markdown formatting
+            return text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/`(.*?)`/g, '<code>$1</code>')
+                .replace(/^# (.*$)/gm, '<h3 class="text-lg font-bold mt-2 mb-1">$1</h3>')
+                .replace(/^## (.*$)/gm, '<h4 class="font-bold mt-2 mb-1">$1</h4>')
+                .replace(/\n\n/g, '<br><br>')
+                .replace(/\n/g, '<br>');
+        }
+        
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+        
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 px-4 py-3 rounded-lg shadow-lg z-50 transition-all duration-300 transform translate-x-full ${
+                type === 'success' ? 'bg-green-100 text-green-700 border border-green-200' : 
+                type === 'error' ? 'bg-red-100 text-red-700 border border-red-200' :
+                'bg-blue-100 text-blue-700 border border-blue-200'
+            }`;
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'} mr-3"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+                notification.classList.add('translate-x-0');
+            }, 10);
+            
+            setTimeout(() => {
+                notification.classList.remove('translate-x-0');
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

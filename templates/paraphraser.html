@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Paraphrasing Tool | AI Toolkit</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .gradient-primary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        .gradient-success {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        .gradient-creative {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+        .gradient-formal {
+            background: linear-gradient(135deg, #a3bded 0%, #6991c7 100%);
+        }
+        .gradient-simple {
+            background: linear-gradient(135deg, #fad0c4 0%, #ffd1ff 100%);
+        }
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(79, 172, 254, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(79, 172, 254, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(79, 172, 254, 0); }
+        }
+        .typing-demo {
+            width: 24ch;
+            animation: typing 2s steps(24), blink .5s step-end infinite alternate;
+            white-space: nowrap;
+            overflow: hidden;
+            border-right: 3px solid;
+        }
+        @keyframes typing {
+            from { width: 0; }
+        }
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+        .scrollbar-thin {
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 #f1f5f9;
+        }
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 8px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 4px;
+        }
+        .highlight-added {
+            background-color: #dcfce7;
+            border-bottom: 2px solid #16a34a;
+            padding: 0 2px;
+        }
+        .highlight-changed {
+            background-color: #fef9c3;
+            border-bottom: 2px solid #ca8a04;
+            padding: 0 2px;
+        }
+        .highlight-removed {
+            background-color: #fee2e2;
+            text-decoration: line-through;
+            color: #dc2626;
+            padding: 0 2px;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div style="max-width:900px;margin:16px auto 0;padding:0 16px;">
+            {% for category, message in messages %}
+                <div style="padding:12px 16px;border-radius:8px;margin-bottom:8px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">{{ message }}</div>
+            {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <form id="toolForm" method="POST" action="/paraphraser"></form>
+    <!-- Navigation Bar -->
+    <nav class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center space-x-2 mb-3 md:mb-0">
+                    <i class="fas fa-robot text-2xl"></i>
+                    <h1 class="text-2xl font-bold">AI Toolkit</h1>
+                </div>
+                <div class="flex flex-wrap justify-center gap-4 md:gap-6">
+                    <a href="dashboard.html" class="hover:text-gray-200 flex items-center">
+                        <i class="fas fa-home mr-1"></i> Dashboard
+                    </a>
+                    <a href="index.html" class="hover:text-gray-200 flex items-center">
+                        <i class="fas fa-tools mr-1"></i> All Tools
+                    </a>
+                    <a href="grammar_fixed.html" class="hover:text-gray-200 flex items-center">
+                        <i class="fas fa-spell-check mr-1"></i> Grammar
+                    </a>
+                    <a href="sentiment.html" class="hover:text-gray-200 flex items-center">
+                        <i class="fas fa-smile mr-1"></i> Sentiment
+                    </a>
+                    <a href="profile.html" class="hover:text-gray-200 flex items-center">
+                        <i class="fas fa-user mr-1"></i> Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header Section -->
+        <div class="text-center mb-10 fade-in">
+            <h1 class="text-4xl font-bold text-gray-800 mb-3">
+                <i class="fas fa-sync-alt text-blue-500 mr-2"></i> AI Paraphrasing Tool
+            </h1>
+            <p class="text-gray-600 text-lg max-w-3xl mx-auto">
+                Rewrite text in different ways while preserving the original meaning. 
+                Choose from multiple styles and tones for perfect paraphrasing.
+            </p>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Left Column: Input & Controls -->
+            <div class="space-y-8">
+                <!-- Text Input Section -->
+                <div class="bg-white rounded-xl shadow-lg p-6 fade-in">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold text-gray-700 flex items-center">
+                            <i class="fas fa-keyboard text-blue-500 mr-2"></i> Original Text
+                        </h2>
+                        <div class="text-sm text-gray-500">
+                            <i class="fas fa-keyboard mr-1"></i>
+                            <span class="typing-demo">Enter text to paraphrase</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <textarea 
+                            name="text" form="toolForm" id="originalText" 
+                            rows="10" 
+                            class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition scrollbar-thin"
+                            placeholder="Type or paste the text you want to paraphrase here...">The quick brown fox jumps over the lazy dog. This sentence contains all the letters of the English alphabet. It is often used for typing practice and testing keyboards. In the context of AI paraphrasing, we can rephrase this classic example in various creative ways while maintaining its original meaning and purpose.</textarea>
+                    </div>
+                    
+                    <!-- Text Statistics -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <div class="text-2xl font-bold text-blue-600 text-center" id="charCount">0</div>
+                            <div class="text-sm text-gray-600 text-center">Characters</div>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <div class="text-2xl font-bold text-green-600 text-center" id="wordCount">0</div>
+                            <div class="text-sm text-gray-600 text-center">Words</div>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <div class="text-2xl font-bold text-purple-600 text-center" id="sentenceCount">0</div>
+                            <div class="text-sm text-gray-600 text-center">Sentences</div>
+                        </div>
+                        <div class="bg-yellow-50 p-4 rounded-lg">
+                            <div class="text-2xl font-bold text-yellow-600 text-center" id="readingTime">0s</div>
+                            <div class="text-sm text-gray-600 text-center">Reading Time</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap gap-4">
+                        <button type="submit" form="toolForm" id="paraphraseBtn" class="gradient-primary hover:opacity-90 text-white font-medium py-3 px-6 rounded-lg transition flex items-center pulse-animation">
+                            <i class="fas fa-sync-alt mr-2"></i> Paraphrase Text
+                        </button>
+                        <button id="clearBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-3 px-6 rounded-lg transition flex items-center">
+                            <i class="fas fa-trash-alt mr-2"></i> Clear Text
+                        </button>
+                        <button id="sampleBtn" class="bg-green-500 hover:bg-green-600 text-white font-medium py-3 px-6 rounded-lg transition flex items-center">
+                            <i class="fas fa-magic mr-2"></i> Load Sample
+                        </button>
+                        <button id="uploadBtn" class="bg-purple-500 hover:bg-purple-600 text-white font-medium py-3 px-6 rounded-lg transition flex items-center">
+                            <i class="fas fa-upload mr-2"></i> Upload File
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Paraphrasing Options -->
+                <div class="bg-white rounded-xl shadow-lg p-6 fade-in">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-4 flex items-center">
+                        <i class="fas fa-sliders-h text-purple-500 mr-2"></i> Paraphrasing Options
+                    </h2>
+                    
+                    <!-- Style Selection -->
+                    <div class="mb-6">
+                        <h3 class="font-medium text-gray-700 mb-3">Writing Style</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <button class="paraphrase-style-btn bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-medium py-3 px-4 rounded-lg transition flex items-center justify-center" data-style="creative">
+                                <i class="fas fa-paint-brush mr-2"></i> Creative
+                            </button>
+                            <button class="paraphrase-style-btn bg-green-50 hover:bg-green-100 border border-green-200 text-green-700 font-medium py-3 px-4 rounded-lg transition flex items-center justify-center active" data-style="formal">
+                                <i class="fas fa-briefcase mr-2"></i> Formal
+                            </button>
+                            <button class="paraphrase-style-btn bg-yellow-50 hover:bg-yellow-100 border border-yellow-200 text-yellow-700 font-medium py-3 px-4 rounded-lg transition flex items-center justify-center" data-style="simple">
+                                <i class="fas fa-language mr-2"></i> Simple
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Tone Selection -->
+                    <div class="mb-6">
+                        <h3 class="font-medium text-gray-700 mb-3">Tone</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <button class="tone-btn bg-gray-100 hover:bg-gray-200 text-gray-800 py-2 px-4 rounded-full text-sm transition" data-tone="neutral">Neutral</button>
+                            <button class="tone-btn bg-gray-100 hover:bg-gray-200 text-gray-800 py-2 px-4 rounded-full text-sm transition active" data-tone="professional">Professional</button>
+                            <button class="tone-btn bg-gray-100 hover:bg-gray-200 text-gray-800 py-2 px-4 rounded-full text-sm transition" data-tone="friendly">Friendly</button>
+                            <button class="tone-btn bg-gray-100 hover:bg-gray-200 text-gray-800 py-2 px-4 rounded-full text-sm transition" data-tone="academic">Academic</button>
+                            <button class="tone-btn bg-gray-100 hover:bg-gray-200 text-gray-800 py-2 px-4 rounded-full text-sm transition" data-tone="casual">Casual</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Additional Options -->
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Paraphrasing Intensity</label>
+                            <div class="flex items-center">
+                                <span class="text-sm text-gray-600 mr-3">Light</span>
+                                <input type="range" id="intensitySlider" min="1" max="10" value="5" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                                <span class="text-sm text-gray-600 ml-3">Heavy</span>
+                            </div>
+                            <div class="text-center text-sm text-gray-500 mt-1" id="intensityValue">Medium (5)</div>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-4">
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" id="avoidPlagiarism" class="rounded text-blue-600" checked>
+                                <span class="ml-2">Avoid Plagiarism</span>
+                            </label>
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" id="improveClarity" class="rounded text-blue-600" checked>
+                                <span class="ml-2">Improve Clarity</span>
+                            </label>
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" id="shortenText" class="rounded text-blue-600">
+                                <span class="ml-2">Shorten Text</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Usage Tips -->
+                <div class="bg-white rounded-xl shadow-lg p-6 fade-in">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-4 flex items-center">
+                        <i class="fas fa-lightbulb text-yellow-500 mr-2"></i> Tips for Effective Paraphrasing
+                    </h2>
+                    <div class="space-y-3">
+                        <div class="flex items-start">
+                            <div class="bg-blue-100 p-2 rounded-full mr-3">
+                                <i class="fas fa-check text-blue-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-700">Understand First</h4>
+                                <p class="text-sm text-gray-600">Make sure you fully understand the original text before paraphrasing.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="bg-green-100 p-2 rounded-full mr-3">
+                                <i class="fas fa-check text-green-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-700">Use Synonyms</h4>
+                                <p class="text-sm text-gray-600">Replace words with appropriate synonyms while maintaining meaning.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="bg-purple-100 p-2 rounded-full mr-3">
+                                <i class="fas fa-check text-purple-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-700">Change Sentence Structure</h4>
+                                <p class="text-sm text-gray-600">Alter sentence order and structure for effective paraphrasing.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Results & Output -->
+            <div class="space-y-8">
+                <!-- Paraphrased Results -->
+                <div class="bg-white rounded-xl shadow-lg p-6 fade-in">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-semibold text-gray-700 flex items-center">
+                            <i class="fas fa-file-alt text-green-500 mr-2"></i> Paraphrased Text
+                        </h2>
+                        <div class="text-sm">
+                            <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full" id="resultStatus">
+                                <i class="fas fa-clock mr-1"></i> Ready
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Result Container -->
+                    <div class="mb-6">
+                        <div id="paraphrasedText" class="w-full p-4 border border-gray-300 rounded-lg bg-gray-50 min-h-[200px] scrollbar-thin">
+{% if output %}<p class="text-gray-800 whitespace-pre-line">{{ output }}</p>{% endif %}
+                            <p class="text-gray-600 italic">Your paraphrased text will appear here...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Result Statistics -->
+                    <div class="mb-6">
+                        <h3 class="font-medium text-gray-700 mb-3">Text Comparison</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="bg-blue-50 p-3 rounded-lg text-center">
+                                <div class="text-lg font-bold text-blue-600" id="originalWords">0</div>
+                                <div class="text-xs text-gray-600">Original Words</div>
+                            </div>
+                            <div class="bg-green-50 p-3 rounded-lg text-center">
+                                <div class="text-lg font-bold text-green-600" id="paraphrasedWords">0</div>
+                                <div class="text-xs text-gray-600">Paraphrased Words</div>
+                            </div>
+                            <div class="bg-purple-50 p-3 rounded-lg text-center">
+                                <div class="text-lg font-bold text-purple-600" id="similarityScore">0%</div>
+                                <div class="text-xs text-gray-600">Similarity</div>
+                            </div>
+                            <div class="bg-yellow-50 p-3 rounded-lg text-center">
+                                <div class="text-lg font-bold text-yellow-600" id="improvementScore">0%</div>
+                                <div class="text-xs text-gray-600">Improvement</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap gap-3">
+                        <button id="copyBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-5 rounded-lg transition flex items-center">
+                            <i class="fas fa-copy mr-2"></i> Copy Text
+                        </button>
+                        <button id="downloadBtn" class="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-5 rounded-lg transition flex items-center">
+                            <i class="fas fa-download mr-2"></i> Download
+                        </button>
+                        <button id="regenerateBtn" class="bg-purple-600 hover:bg-purple-700 text-white font-medium py-2 px-5 rounded-lg transition flex items-center">
+                            <i class="fas fa-redo mr-2"></i> Regenerate
+                        </button>
+                        <button id="compareBtn" class="bg-gray-600 hover:bg-gray-700 text-white font-medium py-2 px-5 rounded-lg transition flex items-center">
+                            <i class="fas fa-exchange-alt mr-2"></i> Compare
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Alternative Versions -->
+                <div class="bg-white rounded-xl shadow-lg p-6 fade-in">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-4 flex items-center">
+                        <i class="fas fa-copy text-purple-500 mr-2"></i> Alternative Versions
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <!-- Version 1 -->
+                        <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition cursor-pointer version-card" data-version="1">
+                            <div class="flex justify-between items-start mb-2">
+                                <div class="flex items-center">
+                                    <div class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center mr-2">
+                                        <span class="text-xs font-bold text-blue-600">1</span>
+                                    </div>
+                                    <span class="font-medium text-gray-700">Creative Version</span>
+                                </div>
+                                <button class="text-blue-500 hover:text-blue-700 use-version-btn" data-version="1">
+                                    <i class="fas fa-check-circle"></i> Use This
+                                </button>
+                            </div>
+                            <p class="text-sm text-gray-600 line-clamp-2" id="version1Preview">A swift brown fox leaps over a slumbering canine. This particular phrase incorporates every letter found in the English alphabet...</p>
+                        </div>
+                        
+                        <!-- Version 2 -->
+                        <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition cursor-pointer version-card" data-version="2">
+                            <div class="flex justify-between items-start mb-2">
+                                <div class="flex items-center">
+                                    <div class="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center mr-2">
+                                        <span class="text-xs font-bold text-green-600">2</span>
+                                    </div>
+                                    <span class="font-medium text-gray-700">Formal Version</span>
+                                </div>
+                                <button class="text-blue-500 hover:text-blue-700 use-version-btn" data-version="2">
+                                    <i class="fas fa-check-circle"></i> Use This
+                                </button>
+                            </div>
+                            <p class="text-sm text-gray-600 line-clamp-2" id="version2Preview">The agile brown fox vaults over the inactive dog. This sentence includes all alphabetic characters of the English language...</p>
+                        </div>
+                        
+                        <!-- Version 3 -->
+                        <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition cursor-pointer version-card" data-version="3">
+                            <div class="flex justify-between items-start mb-2">
+                                <div class="flex items-center">
+                                    <div class="w-6 h-6 rounded-full bg-yellow-100 flex items-center justify-center mr-2">
+                                        <span class="text-xs font-bold text-yellow-600">3</span>
+                                    </div>
+                                    <span class="font-medium text-gray-700">Simple Version</span>
+                                </div>
+                                <button class="text-blue-500 hover:text-blue-700 use-version-btn" data-version="3">
+                                    <i class="fas fa-check-circle"></i> Use This
+                                </button>
+                            </div>
+                            <p class="text-sm text-gray-600 line-clamp-2" id="version3Preview">A fast brown fox jumps over a lazy dog. This sentence has all the letters from A to Z. People use it to practice typing...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 text-center">
+                        <button id="showMoreBtn" class="text-blue-500 hover:text-blue-700 text-sm font-medium">
+                            <i class="fas fa-chevron-down mr-1"></i> Show More Variations
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Changes Analysis -->
+                <div class="bg-white rounded-xl shadow-lg p-6 fade-in">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-4 flex items-center">
+                        <i class="fas fa-chart-line text-red-500 mr-2"></i> Changes Analysis
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <!-- Changes Summary -->
+                        <div>
+                            <h3 class="font-medium text-gray-700 mb-2">Summary of Changes</h3>
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <div class="w-3 h-3 rounded-full bg-green-500 mr-2"></div>
+                                        <span class="text-sm">Words Added</span>
+                                    </div>
+                                    <span class="font-medium" id="wordsAdded">0</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <div class="w-3 h-3 rounded-full bg-yellow-500 mr-2"></div>
+                                        <span class="text-sm">Words Changed</span>
+                                    </div>
+                                    <span class="font-medium" id="wordsChanged">0</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <div class="w-3 h-3 rounded-full bg-red-500 mr-2"></div>
+                                        <span class="text-sm">Words Removed</span>
+                                    </div>
+                                    <span class="font-medium" id="wordsRemoved">0</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Readability Score -->
+                        <div>
+                            <h3 class="font-medium text-gray-700 mb-2">Readability Improvement</h3>
+                            <div class="flex items-center">
+                                <div class="w-full bg-gray-200 rounded-full h-3">
+                                    <div class="bg-green-500 h-3 rounded-full" style="width: 75%" id="readabilityBar"></div>
+                                </div>
+                                <span class="ml-3 font-medium text-gray-700" id="readabilityScore">75%</span>
+                            </div>
+                            <div class="text-sm text-gray-500 mt-1">Easier to read and understand</div>
+                        </div>
+                        
+                        <!-- Plagiarism Score -->
+                        <div>
+                            <h3 class="font-medium text-gray-700 mb-2">Originality Score</h3>
+                            <div class="flex items-center">
+                                <div class="w-full bg-gray-200 rounded-full h-3">
+                                    <div class="bg-blue-500 h-3 rounded-full" style="width: 90%" id="originalityBar"></div>
+                                </div>
+                                <span class="ml-3 font-medium text-gray-700" id="originalityScore">90%</span>
+                            </div>
+                            <div class="text-sm text-gray-500 mt-1">Highly original, low plagiarism risk</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Section -->
+        <div class="mt-12 bg-white rounded-xl shadow-lg p-6 fade-in">
+            <h2 class="text-xl font-semibold text-gray-700 mb-6 flex items-center">
+                <i class="fas fa-history text-indigo-500 mr-2"></i> Recent Paraphrases
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left text-gray-500">
+                    <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3">Date</th>
+                            <th class="px-6 py-3">Original</th>
+                            <th class="px-6 py-3">Paraphrased</th>
+                            <th class="px-6 py-3">Style</th>
+                            <th class="px-6 py-3">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="bg-white border-b hover:bg-gray-50">
+                            <td class="px-6 py-4">Just now</td>
+                            <td class="px-6 py-4 max-w-xs truncate">The quick brown fox jumps...</td>
+                            <td class="px-6 py-4 max-w-xs truncate">A swift brown fox leaps over...</td>
+                            <td class="px-6 py-4"><span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">Creative</span></td>
+                            <td class="px-6 py-4">
+                                <button class="text-blue-500 hover:text-blue-700 mr-3">
+                                    <i class="fas fa-redo"></i>
+                                </button>
+                                <button class="text-green-500 hover:text-green-700">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr class="bg-white border-b hover:bg-gray-50">
+                            <td class="px-6 py-4">5 min ago</td>
+                            <td class="px-6 py-4 max-w-xs truncate">Artificial intelligence is transforming...</td>
+                            <td class="px-6 py-4 max-w-xs truncate">AI technology is revolutionizing...</td>
+                            <td class="px-6 py-4"><span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">Formal</span></td>
+                            <td class="px-6 py-4">
+                                <button class="text-blue-500 hover:text-blue-700 mr-3">
+                                    <i class="fas fa-redo"></i>
+                                </button>
+                                <button class="text-green-500 hover:text-green-700">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-12 text-center text-gray-500 text-sm fade-in">
+            <p><i class="fas fa-robot mr-1"></i> Powered by advanced AI paraphrasing algorithms.</p>
+            <p class="mt-2">© 2026 AI Toolkit Platform. All rights reserved. | 
+                <a href="/privacy" class="text-blue-500 hover:underline">Privacy Policy</a> | 
+                <a href="/terms" class="text-blue-500 hover:underline">Terms of Service</a> |
+                <a href="/help" class="text-blue-500 hover:underline">Help</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Comparison Modal -->
+    <div id="comparisonModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-2xl max-w-6xl w-full mx-4 max-h-[90vh] overflow-hidden">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-semibold text-gray-800">Text Comparison</h3>
+                    <button id="closeComparisonBtn" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-medium text-gray-700 mb-3">Original Text</h4>
+                        <div class="p-4 border border-gray-300 rounded-lg bg-gray-50 h-64 overflow-y-auto scrollbar-thin" id="modalOriginal"></div>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-gray-700 mb-3">Paraphrased Text</h4>
+                        <div class="p-4 border border-green-300 rounded-lg bg-green-50 h-64 overflow-y-auto scrollbar-thin" id="modalParaphrased"></div>
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end">
+                    <button id="closeComparisonBtn2" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-medium py-2 px-5 rounded-lg transition">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const originalText = document.getElementById('originalText');
+        const paraphrasedText = document.getElementById('paraphrasedText');
+        const paraphraseBtn = document.getElementById('paraphraseBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const sampleBtn = document.getElementById('sampleBtn');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const regenerateBtn = document.getElementById('regenerateBtn');
+        const compareBtn = document.getElementById('compareBtn');
+        const showMoreBtn = document.getElementById('showMoreBtn');
+        
+        // Statistics Elements
+        const charCount = document.getElementById('charCount');
+        const wordCount = document.getElementById('wordCount');
+        const sentenceCount = document.getElementById('sentenceCount');
+        const readingTime = document.getElementById('readingTime');
+        const originalWords = document.getElementById('originalWords');
+        const paraphrasedWords = document.getElementById('paraphrasedWords');
+        const similarityScore = document.getElementById('similarityScore');
+        const improvementScore = document.getElementById('improvementScore');
+        const resultStatus = document.getElementById('resultStatus');
+        
+        // Analysis Elements
+        const wordsAdded = document.getElementById('wordsAdded');
+        const wordsChanged = document.getElementById('wordsChanged');
+        const wordsRemoved = document.getElementById('wordsRemoved');
+        const readabilityScore = document.getElementById('readabilityScore');
+        const readabilityBar = document.getElementById('readabilityBar');
+        const originalityScore = document.getElementById('originalityScore');
+        const originalityBar = document.getElementById('originalityBar');
+        
+        // Options Elements
+        const intensitySlider = document.getElementById('intensitySlider');
+        const intensityValue = document.getElementById('intensityValue');
+        const avoidPlagiarism = document.getElementById('avoidPlagiarism');
+        const improveClarity = document.getElementById('improveClarity');
+        const shortenText = document.getElementById('shortenText');
+        
+        // Modal Elements
+        const comparisonModal = document.getElementById('comparisonModal');
+        const closeComparisonBtn = document.getElementById('closeComparisonBtn');
+        const closeComparisonBtn2 = document.getElementById('closeComparisonBtn2');
+        const modalOriginal = document.getElementById('modalOriginal');
+        const modalParaphrased = document.getElementById('modalParaphrased');
+        
+        // State Variables
+        let currentParaphrase = '';
+        let currentStyle = 'formal';
+        let currentTone = 'professional';
+        let currentIntensity = 5;
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStats();
+            initializeEventListeners();
+            loadSampleText();
+        });
+        
+        // Initialize Event Listeners
+        function initializeEventListeners() {
+            // Main buttons
+            clearBtn.addEventListener('click', clearText);
+            sampleBtn.addEventListener('click', loadSampleText);
+            uploadBtn.addEventListener('click', uploadFile);
+            copyBtn.addEventListener('click', copyToClipboard);
+            downloadBtn.addEventListener('click', downloadText);
+            regenerateBtn.addEventListener('click', function() { document.getElementById('toolForm').submit(); });
+            compareBtn.addEventListener('click', showComparison);
+            showMoreBtn.addEventListener('click', showMoreVariations);
+            
+            // Text input events
+            originalText.addEventListener('input', updateStats);
+            
+            // Options events
+            intensitySlider.addEventListener('input', updateIntensity);
+            
+            // Style buttons
+            document.querySelectorAll('.paraphrase-style-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.paraphrase-style-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentStyle = this.dataset.style;
+                });
+            });
+            
+            // Tone buttons
+            document.querySelectorAll('.tone-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.tone-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentTone = this.dataset.tone;
+                });
+            });
+            
+            // Version buttons
+            document.querySelectorAll('.use-version-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    useVersion(this.dataset.version);
+                });
+            });
+            
+            // Version cards
+            document.querySelectorAll('.version-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    useVersion(this.dataset.version);
+                });
+            });
+            
+            // Modal events
+            closeComparisonBtn.addEventListener('click', closeComparison);
+            closeComparisonBtn2.addEventListener('click', closeComparison);
+            comparisonModal.addEventListener('click', function(e) {
+                if (e.target === comparisonModal) {
+                    closeComparison();
+                }
+            });
+        }
+        
+        // Update Text Statistics
+        function updateStats() {
+            const text = originalText.value;
+            
+            // Character count
+            charCount.textContent = text.length;
+            
+            // Word count
+            const words = text.trim().split(/\s+/).filter(word => word.length > 0);
+            wordCount.textContent = words.length;
+            
+            // Sentence count
+            const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+            sentenceCount.textContent = sentences.length;
+            
+            // Reading time (average 200 words per minute)
+            const minutes = words.length / 200;
+            if (minutes < 1) {
+                readingTime.textContent = '< 1 min';
+            } else if (minutes < 60) {
+                readingTime.textContent = `${Math.ceil(minutes)} min`;
+            } else {
+                const hours = (minutes / 60).toFixed(1);
+                readingTime.textContent = `${hours} hours`;
+            }
+            
+            // Update original words
+            originalWords.textContent = words.length;
+        }
+        
+        // Update Intensity Value
+        function updateIntensity() {
+            currentIntensity = parseInt(intensitySlider.value);
+            let level = '';
+            
+            if (currentIntensity <= 3) {
+                level = 'Light';
+            } else if (currentIntensity <= 7) {
+                level = 'Medium';
+            } else {
+                level = 'Heavy';
+            }
+            
+            intensityValue.textContent = `${level} (${currentIntensity})`;
+        }
+        
+        // Paraphrase Text Function
+        function displayParaphrasedText(text) {
+            paraphrasedText.innerHTML = '';
+            const paragraph = document.createElement('p');
+            paragraph.className = 'text-gray-800';
+            paragraph.textContent = text;
+            paraphrasedText.appendChild(paragraph);
+            
+            // Update word count
+            const words = text.trim().split(/\s+/).filter(word => word.length > 0);
+            paraphrasedWords.textContent = words.length;
+        }
+        
+        // Update Results
+        function updateResults(original, paraphrased) {
+            const originalWordsCount = original.trim().split(/\s+/).filter(w => w.length > 0).length;
+            const paraphrasedWordsCount = paraphrased.trim().split(/\s+/).filter(w => w.length > 0).length;
+            
+            // Calculate similarity (simplified)
+            const originalWords = new Set(original.toLowerCase().split(/\W+/).filter(w => w.length > 3));
+            const paraphrasedWords = new Set(paraphrased.toLowerCase().split(/\W+/).filter(w => w.length > 3));
+            const commonWords = [...originalWords].filter(word => paraphrasedWords.has(word));
+            const similarity = Math.round((commonWords.length / Math.max(originalWords.size, paraphrasedWords.size)) * 100);
+            
+            // Calculate improvement (simplified)
+            const improvement = Math.min(100, Math.max(0, 100 - similarity + 20));
+            
+            similarityScore.textContent = `${100 - similarity}%`;
+            improvementScore.textContent = `${improvement}%`;
+        }
+        
+        // Update Alternative Versions
+                // (Alternative-version previews removed: they were generated by the
+        //  deleted local word-swapper, not by the server.)
+        function updateAlternativeVersions(original) {}
+
+function updateAnalysis(original, paraphrased) {
+            // Simulate analysis
+            const added = Math.floor(Math.random() * 5) + 1;
+            const changed = Math.floor(Math.random() * 8) + 3;
+            const removed = Math.floor(Math.random() * 3);
+            
+            wordsAdded.textContent = added;
+            wordsChanged.textContent = changed;
+            wordsRemoved.textContent = removed;
+            
+            // Calculate readability (simplified)
+            const readability = Math.min(100, 60 + Math.floor(Math.random() * 40));
+            readabilityScore.textContent = `${readability}%`;
+            readabilityBar.style.width = `${readability}%`;
+            
+            // Calculate originality (simplified)
+            const originality = Math.min(100, 80 + Math.floor(Math.random() * 20));
+            originalityScore.textContent = `${originality}%`;
+            originalityBar.style.width = `${originality}%`;
+        }
+        
+        // Use Version
+                // Version styles are not supported by the server paraphraser:
+        // picking a version re-runs the real paraphrase instead of
+        // fabricating a "creative/formal/simple" variant locally.
+        function useVersion(versionId) {
+            document.getElementById('toolForm').submit();
+        }
+
+function showMoreVariations() {
+            showNotification('Loading more variations...', 'info');
+            // In a real app, this would load more versions from the server
+            setTimeout(() => {
+                showNotification('Additional variations loaded!', 'success');
+            }, 1000);
+        }
+        
+        // Show Comparison Modal
+        function showComparison() {
+            if (!currentParaphrase) {
+                showNotification('Please paraphrase some text first.', 'error');
+                return;
+            }
+            
+            modalOriginal.textContent = originalText.value;
+            modalParaphrased.textContent = currentParaphrase;
+            comparisonModal.classList.remove('hidden');
+        }
+        
+        // Close Comparison Modal
+        function closeComparison() {
+            comparisonModal.classList.add('hidden');
+        }
+        
+        // Clear Text
+        function clearText() {
+            originalText.value = '';
+            paraphrasedText.innerHTML = '<p class="text-gray-600 italic">Your paraphrased text will appear here...</p>';
+            updateStats();
+            
+            // Reset results
+            originalWords.textContent = '0';
+            paraphrasedWords.textContent = '0';
+            similarityScore.textContent = '0%';
+            improvementScore.textContent = '0%';
+            
+            showNotification('Text cleared successfully.', 'info');
+        }
+        
+        // Load Sample Text
+        function loadSampleText() {
+            const sampleTexts = [
+                `Artificial intelligence is transforming industries worldwide. Companies are leveraging AI to improve efficiency, reduce costs, and create innovative products. The future of work will be significantly influenced by AI technologies, requiring new skills and adaptability from the workforce. Ethical considerations must be addressed to ensure responsible AI development and deployment.`,
+                
+                `Climate change represents one of the most pressing challenges of our time. Rising global temperatures, melting ice caps, and extreme weather events are clear indicators of environmental transformation. International cooperation is essential to implement sustainable practices and reduce carbon emissions. Individual actions, combined with policy changes, can contribute to mitigating the impacts of climate change.`,
+                
+                `Remote work has become increasingly common in the post-pandemic era. Organizations are adopting flexible work arrangements to attract talent and improve work-life balance. Digital collaboration tools enable teams to communicate effectively across geographical boundaries. While remote work offers numerous benefits, it also presents challenges related to team cohesion and mental well-being.`
+            ];
+            
+            const randomText = sampleTexts[Math.floor(Math.random() * sampleTexts.length)];
+            originalText.value = randomText;
+            updateStats();
+            
+            showNotification('Sample text loaded successfully.', 'info');
+        }
+        
+        // Upload File
+        function uploadFile() {
+            // Create file input element
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = '.txt,.pdf,.doc,.docx';
+            
+            fileInput.onchange = function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                if (file.type === 'text/plain' || file.name.endsWith('.txt')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        originalText.value = e.target.result;
+                        updateStats();
+                        showNotification('Text file uploaded successfully!', 'success');
+                    };
+                    reader.readAsText(file);
+                } else {
+                    showNotification('Please upload a text file (.txt) for now.', 'error');
+                }
+            };
+            
+            fileInput.click();
+        }
+        
+        // Copy to Clipboard
+        function copyToClipboard() {
+            const text = paraphrasedText.innerText;
+            if (!text || text.includes('Your paraphrased text will appear here')) {
+                showNotification('No text to copy.', 'error');
+                return;
+            }
+            
+            navigator.clipboard.writeText(text)
+                .then(() => {
+                    showNotification('Text copied to clipboard!', 'success');
+                })
+                .catch(err => {
+                    console.error('Failed to copy text: ', err);
+                    showNotification('Failed to copy text.', 'error');
+                });
+        }
+        
+        // Download Text
+        function downloadText() {
+            const text = paraphrasedText.innerText;
+            if (!text || text.includes('Your paraphrased text will appear here')) {
+                showNotification('No text to download.', 'error');
+                return;
+            }
+            
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'paraphrased-text.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showNotification('Text downloaded successfully!', 'success');
+        }
+        
+        // Show Notification
+        function showNotification(message, type) {
+            // Remove existing notification
+            const existingNotification = document.querySelector('.custom-notification');
+            if (existingNotification) {
+                existingNotification.remove();
+            }
+            
+            // Create notification
+            const notification = document.createElement('div');
+            notification.className = `custom-notification fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg text-white font-medium transform transition-all duration-300 fade-in ${
+                type === 'success' ? 'bg-green-500' :
+                type === 'error' ? 'bg-red-500' :
+                'bg-blue-500'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

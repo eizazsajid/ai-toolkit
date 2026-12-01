@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Image Generator - AI Toolkit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .gradient-btn {
+            background: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .gradient-btn:hover {
+            background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(139, 92, 246, 0.3);
+        }
+        
+        .prompt-box {
+            background: rgba(15, 23, 42, 0.8);
+            border: 2px solid #334155;
+            transition: all 0.3s ease;
+        }
+        
+        .prompt-box:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        }
+        
+        .style-card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid #334155;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .style-card:hover {
+            border-color: #8b5cf6;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139, 92, 246, 0.2);
+        }
+        
+        .style-card.active {
+            border-color: #8b5cf6;
+            background: rgba(139, 92, 246, 0.1);
+            box-shadow: 0 5px 15px rgba(139, 92, 246, 0.3);
+        }
+        
+        .image-preview-container {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border: 2px dashed #475569;
+            transition: all 0.3s ease;
+        }
+        
+        .image-preview-container.has-image {
+            border: 2px solid #475569;
+        }
+        
+        .loading-spinner {
+            border: 4px solid rgba(139, 92, 246, 0.2);
+            border-radius: 50%;
+            border-top: 4px solid #8b5cf6;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: #334155;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #8b5cf6, #3b82f6);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .example-chip {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid #334155;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .example-chip:hover {
+            background: rgba(139, 92, 246, 0.1);
+            border-color: #8b5cf6;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid #334155;
+            color: white;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            max-width: 400px;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            border-left: 4px solid #10b981;
+        }
+        
+        .notification.error {
+            border-left: 4px solid #ef4444;
+        }
+        
+        .notification.info {
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .image-zoom {
+            transition: transform 0.3s ease;
+        }
+        
+        .image-zoom:hover {
+            transform: scale(1.02);
+        }
+        
+        .param-slider {
+           
+            width: 100%;
+            height: 8px;
+            background: #334155;
+            border-radius: 4px;
+            outline: none;
+        }
+        
+        .param-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #8b5cf6;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .advanced-toggle {
+            transition: all 0.3s ease;
+        }
+        
+        .advanced-toggle.active {
+            background: rgba(139, 92, 246, 0.1);
+        }
+        
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .history-thumb {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .history-thumb:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .image-stats {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen p-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div style="max-width:900px;margin:16px auto 0;padding:0 16px;">
+            {% for category, message in messages %}
+                <div style="padding:12px 16px;border-radius:8px;margin-bottom:8px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">{{ message }}</div>
+            {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <form id="imageGenForm" method="POST" action="/image-generator"></form>
+    
+    <!-- Navigation Header -->
+    <div class="max-w-7xl mx-auto mb-8">
+        <div class="glass-panel rounded-2xl p-6 flex flex-col md:flex-row justify-between items-center">
+            <div class="mb-4 md:mb-0">
+                <h1 class="text-3xl font-bold flex items-center">
+                    <i class="fas fa-palette text-purple-500 mr-3"></i>
+                    AI Image Generator
+                </h1>
+                <p class="text-gray-400 mt-2">Create stunning images with artificial intelligence</p>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <div class="bg-gray-800 px-6 py-3 rounded-xl flex items-center">
+                    <i class="fas fa-gem text-yellow-500 mr-2"></i>
+                    <span class="font-bold text-lg" id="credits-display">{{ credits }}</span>
+                    <span class="text-gray-400 ml-1">Credits</span>
+                </div>
+                <a href="/dashboard" class="bg-gray-800 hover:bg-gray-700 px-6 py-3 rounded-xl transition-colors">
+                    <i class="fas fa-arrow-left mr-2"></i>Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cost Information -->
+    <div class="max-w-7xl mx-auto mb-8">
+        <div class="bg-gradient-to-r from-purple-900/30 to-blue-900/30 border border-purple-500/20 rounded-2xl p-6">
+            <div class="flex flex-col md:flex-row items-center justify-between">
+                <div>
+                    <h3 class="text-xl font-bold mb-2">🎨 Generate AI Images</h3>
+                    <p class="text-gray-300">Describe what you want to create and watch AI bring your imagination to life</p>
+                </div>
+                <div class="mt-4 md:mt-0">
+                    <div class="text-4xl font-bold text-purple-400">5 Credits</div>
+                    <p class="text-gray-400 text-sm mt-1">per image generation</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column: Input & Settings -->
+            <div class="lg:col-span-2 space-y-8">
+                <!-- Prompt Input Section -->
+                <div class="glass-panel rounded-2xl p-6">
+                    <h2 class="text-2xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-keyboard text-blue-400 mr-3"></i>
+                        Image Description
+                    </h2>
+                    
+                    <div class="mb-6">
+                        <textarea name="prompt" form="imageGenForm" id="prompt" 
+                                  class="prompt-box w-full p-4 rounded-xl text-gray-100 min-h-[150px] resize-y"
+                                  placeholder="Describe the image you want to create in detail. Be creative and specific!
+                                  
+Example: 'A majestic waterfall in a tropical rainforest with morning mist and sunlight rays through the trees, photorealistic, 8k'"
+                                  oninput="updateCharCount()"></textarea>
+                        <div class="flex justify-between items-center mt-2">
+                            <div class="text-sm text-gray-400">
+                                <span id="charCount">0</span> characters
+                            </div>
+                            <div class="text-sm text-gray-400">
+                                Tips: Add details about style, lighting, mood
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Negative Prompt -->
+                    <div class="mb-6">
+                        <label class="block text-gray-300 mb-2 font-medium">
+                            <i class="fas fa-ban text-red-400 mr-2"></i>
+                            Exclude from image (Optional)
+                        </label>
+                        <input type="text" 
+                               id="negative-prompt"
+                               class="w-full p-4 bg-gray-800/50 border border-gray-700 rounded-xl text-gray-100"
+                               placeholder="Things to avoid in the image (e.g., blurry, deformed, text, watermark)">
+                    </div>
+                </div>
+
+                <!-- Style Selection -->
+                <div class="glass-panel rounded-2xl p-6">
+                    <h2 class="text-2xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-paint-brush text-purple-400 mr-3"></i>
+                        Art Style
+                    </h2>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                        <div class="style-card active rounded-xl p-4 text-center" data-style="realistic">
+                            <div class="text-2xl mb-2">🎨</div>
+                            <div class="font-medium">Realistic</div>
+                        </div>
+                        <div class="style-card rounded-xl p-4 text-center" data-style="digital-art">
+                            <div class="text-2xl mb-2">🖌️</div>
+                            <div class="font-medium">Digital Art</div>
+                        </div>
+                        <div class="style-card rounded-xl p-4 text-center" data-style="anime">
+                            <div class="text-2xl mb-2">🌸</div>
+                            <div class="font-medium">Anime</div>
+                        </div>
+                        <div class="style-card rounded-xl p-4 text-center" data-style="fantasy">
+                            <div class="text-2xl mb-2">🐉</div>
+                            <div class="font-medium">Fantasy</div>
+                        </div>
+                        <div class="style-card rounded-xl p-4 text-center" data-style="cyberpunk">
+                            <div class="text-2xl mb-2">🌃</div>
+                            <div class="font-medium">Cyberpunk</div>
+                        </div>
+                        <div class="style-card rounded-xl p-4 text-center" data-style="cartoon">
+                            <div class="text-2xl mb-2">📺</div>
+                            <div class="font-medium">Cartoon</div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="selected-style" name="style" form="imageGenForm" value="realistic">
+                </div>
+
+                <!-- Advanced Settings -->
+                <div class="glass-panel rounded-2xl p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-bold flex items-center">
+                            <i class="fas fa-sliders-h text-green-400 mr-3"></i>
+                            Advanced Settings
+                        </h2>
+                        <button id="advanced-toggle" 
+                                class="advanced-toggle bg-gray-800 hover:bg-gray-700 px-4 py-2 rounded-lg transition-colors">
+                            <i class="fas fa-chevron-down mr-2"></i>Show
+                        </button>
+                    </div>
+                    
+                    <div id="advanced-settings" class="hidden space-y-4">
+                        <!-- Image Size -->
+                        <div>
+                            <label class="block text-gray-300 mb-2">Image Size</label>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                                <button class="size-option bg-gray-800 hover:bg-gray-700 py-3 rounded-lg transition-colors active" data-size="512x512">
+                                    512×512
+                                </button>
+                                <button class="size-option bg-gray-800 hover:bg-gray-700 py-3 rounded-lg transition-colors" data-size="768x768">
+                                    768×768
+                                </button>
+                                <button class="size-option bg-gray-800 hover:bg-gray-700 py-3 rounded-lg transition-colors" data-size="1024x1024">
+                                    1024×1024
+                                </button>
+                                <button class="size-option bg-gray-800 hover:bg-gray-700 py-3 rounded-lg transition-colors" data-size="landscape">
+                                    1024×768
+                                </button>
+                            </div>
+                            <input type="hidden" id="selected-size" value="512x512">
+                        </div>
+                        
+                        <!-- Quality & Creativity -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-gray-300 mb-2">
+                                    Quality: <span id="quality-value">75%</span>
+                                </label>
+                                <input type="range" min="1" max="100" value="75" 
+                                       class="param-slider" id="quality-slider"
+                                       oninput="document.getElementById('quality-value').textContent = this.value + '%'">
+                            </div>
+                            <div>
+                                <label class="block text-gray-300 mb-2">
+                                    Creativity: <span id="creativity-value">70%</span>
+                                </label>
+                                <input type="range" min="1" max="100" value="70" 
+                                       class="param-slider" id="creativity-slider"
+                                       oninput="document.getElementById('creativity-value').textContent = this.value + '%'">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prompt Examples -->
+                <div class="glass-panel rounded-2xl p-6">
+                    <h2 class="text-2xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-lightbulb text-yellow-400 mr-3"></i>
+                        Inspiration & Examples
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="example-chip p-4 rounded-xl" onclick="useExample(this)">
+                            <div class="font-medium mb-1">🏙️ Futuristic City</div>
+                            <div class="text-sm text-gray-400">"Neon-lit cyberpunk city at night with flying cars and holographic advertisements, cinematic lighting"</div>
+                        </div>
+                        <div class="example-chip p-4 rounded-xl" onclick="useExample(this)">
+                            <div class="font-medium mb-1">🐉 Fantasy Creature</div>
+                            <div class="text-sm text-gray-400">"Majestic dragon with iridescent scales flying over snow-capped mountains at sunset, fantasy art style"</div>
+                        </div>
+                        <div class="example-chip p-4 rounded-xl" onclick="useExample(this)">
+                            <div class="font-medium mb-1">🌸 Anime Character</div>
+                            <div class="text-sm text-gray-400">"Cute anime girl with long pink hair in cherry blossom garden, magical sparkles, detailed eyes"</div>
+                        </div>
+                        <div class="example-chip p-4 rounded-xl" onclick="useExample(this)">
+                            <div class="font-medium mb-1">🌊 Nature Scene</div>
+                            <div class="text-sm text-gray-400">"Serene mountain lake with crystal clear water reflecting the stars at night, northern lights visible"</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Output & Actions -->
+            <div class="space-y-8">
+                <!-- Image Preview -->
+                <div class="glass-panel rounded-2xl p-6">
+                    <h2 class="text-2xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-image text-green-400 mr-3"></i>
+                        Generated Image
+                    </h2>
+                    
+                    <div id="image-preview" class="image-preview-container rounded-xl mb-6 min-h-[400px] flex items-center justify-center">
+                        {% if demo_notice %}
+                    <div style="padding:14px 16px;border-radius:10px;margin-bottom:16px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">{{ demo_notice }}</div>
+                    {% endif %}
+                    {% if image_url %}
+                            <img src="{{ image_url }}" 
+                                 alt="Generated Image" 
+                                 class="generated-image max-w-full max-h-[400px] rounded-lg image-zoom"
+                                 id="generated-image">
+                        {% else %}
+                            <div class="text-center p-8">
+                                <div class="text-6xl mb-4">🖼️</div>
+                                <p class="text-xl font-medium mb-2">Your Image Awaits</p>
+                                <p class="text-gray-400">Describe your vision and click generate</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Loading State -->
+                    <div id="loading" class="hidden text-center">
+                        <div class="loading-spinner mx-auto mb-4"></div>
+                        <p class="text-lg font-medium mb-2">Creating Your Image...</p>
+                        <p class="text-gray-400 mb-4">This usually takes 20-30 seconds</p>
+                        <div class="progress-bar">
+                            <div id="progress-fill" class="progress-fill"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Result Message -->
+                    <div id="result-message" class="mb-6"></div>
+                    
+                    <!-- Generate Button -->
+                    <button id="generate-btn" 
+                            class="gradient-btn w-full py-4 rounded-xl text-white font-bold text-lg transition-all duration-300"
+                            type="submit" form="imageGenForm">
+                        <i class="fas fa-magic mr-2"></i>
+                        Generate Image
+                    </button>
+                    
+                    <!-- Image Actions -->
+                    {% if image_url %}
+                    <div id="image-actions" class="mt-6 space-y-3">
+                        <button onclick="downloadImage()"
+                                class="w-full bg-green-600 hover:bg-green-700 py-3 rounded-xl font-medium transition-colors">
+                            <i class="fas fa-download mr-2"></i>Download Image
+                        </button>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="regenerateImage()"
+                                    class="bg-purple-600 hover:bg-purple-700 py-3 rounded-xl font-medium transition-colors">
+                                <i class="fas fa-redo mr-2"></i>Regenerate
+                            </button>
+                            <button onclick="upscaleImage()"
+                                    class="bg-blue-600 hover:bg-blue-700 py-3 rounded-xl font-medium transition-colors">
+                                <i class="fas fa-expand mr-2"></i>Upscale 2x
+                            </button>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Image History -->
+                <div class="glass-panel rounded-2xl p-6">
+                    <h2 class="text-2xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-history text-yellow-400 mr-3"></i>
+                        Recent Images
+                    </h2>
+                    
+                    <div id="history-container" class="history-grid">
+                        <!-- History images will be loaded here -->
+                        <div class="text-center py-4 text-gray-400">
+                            <i class="fas fa-image text-2xl mb-2"></i>
+                            <p>No history yet</p>
+                        </div>
+                    </div>
+                    
+                    <button onclick="loadMoreHistory()"
+                            class="w-full mt-4 bg-gray-800 hover:bg-gray-700 py-3 rounded-xl font-medium transition-colors">
+                        <i class="fas fa-sync mr-2"></i>Load More
+                    </button>
+                </div>
+
+                <!-- Image Statistics -->
+                {% if image_url %}
+                <div class="image-stats">
+                    <h3 class="font-bold mb-3">📊 Image Details</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <div class="text-sm text-gray-400">Size</div>
+                            <div class="font-medium">1024×1024 px</div>
+                        </div>
+                        <div>
+                            <div class="text-sm text-gray-400">Format</div>
+                            <div class="font-medium">PNG</div>
+                        </div>
+                        <div>
+                            <div class="text-sm text-gray-400">Created</div>
+                            <div class="font-medium">Just now</div>
+                        </div>
+                        <div>
+                            <div class="text-sm text-gray-400">Credits Used</div>
+                            <div class="font-medium text-purple-400">5</div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+
+    <script>
+        // Initialize variables
+        let selectedStyle = 'realistic';
+        let selectedSize = '512x512';
+        let generationInProgress = false;
+        let userCredits = parseInt("{{ credits }}");
+
+        // DOM Ready
+        document.addEventListener('DOMContentLoaded', function() {
+            // Style selection
+            document.querySelectorAll('.style-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    document.querySelectorAll('.style-card').forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedStyle = this.dataset.style;
+                    document.getElementById('selected-style').value = selectedStyle;
+                });
+            });
+
+            // Size selection
+            document.querySelectorAll('.size-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.size-option').forEach(o => o.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedSize = this.dataset.size;
+                    document.getElementById('selected-size').value = selectedSize;
+                });
+            });
+
+            // Advanced settings toggle
+            document.getElementById('advanced-toggle').addEventListener('click', function() {
+                const settings = document.getElementById('advanced-settings');
+                const isHidden = settings.classList.contains('hidden');
+                
+                if (isHidden) {
+                    settings.classList.remove('hidden');
+                    this.innerHTML = '<i class="fas fa-chevron-up mr-2"></i>Hide';
+                    this.classList.add('active');
+                } else {
+                    settings.classList.add('hidden');
+                    this.innerHTML = '<i class="fas fa-chevron-down mr-2"></i>Show';
+                    this.classList.remove('active');
+                }
+            });
+
+            // Auto-focus on prompt
+            const promptInput = document.getElementById('prompt');
+            if (promptInput) {
+                promptInput.focus();
+            }
+
+            // Load image history
+            loadImageHistory();
+        });
+
+        function updateCharCount() {
+            const prompt = document.getElementById('prompt');
+            const charCount = document.getElementById('charCount');
+            charCount.textContent = prompt.value.length;
+        }
+
+        function useExample(element) {
+            const promptText = element.querySelector('.text-sm').textContent.trim();
+            document.getElementById('prompt').value = promptText;
+            updateCharCount();
+            showNotification('Example prompt loaded!', 'info');
+        }
+
+                // (Fake image generation removed: the form now POSTs to the server,
+        //  which shows an honest notice until a real image API is connected.)
+
+        function createImageActions() {
+            const actionsDiv = document.createElement('div');
+            actionsDiv.id = 'image-actions';
+            actionsDiv.className = 'mt-6 space-y-3';
+            document.querySelector('.glass-panel:first-child').appendChild(actionsDiv);
+            return actionsDiv;
+        }
+
+        function downloadImage() {
+            const img = document.getElementById('generated-image');
+            if (img && img.src) {
+                const link = document.createElement('a');
+                link.href = img.src;
+                link.download = `ai-image-${Date.now()}.jpg`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showNotification('✅ Image downloaded!', 'success');
+            }
+        }
+
+        function regenerateImage() {
+            document.getElementById('imageGenForm').submit();
+        }
+
+        function upscaleImage() {
+            if (userCredits < 2) {
+                showNotification('Need 2 credits for upscaling!', 'error');
+                return;
+            }
+            
+            showNotification('Upscaling image...', 'info');
+            // In a real app, this would call an upscaling API
+            userCredits -= 2;
+            document.getElementById('credits-display').textContent = userCredits;
+            
+            setTimeout(() => {
+                showNotification('✅ Image upscaled to 2x resolution!', 'success');
+            }, 1500);
+        }
+
+                // History stays empty until a real image provider is connected.
+        // (Previously this injected stock photos as fake "history".)
+        function loadImageHistory() {}
+
+function addToHistory(imageUrl, prompt) {
+            const historyContainer = document.getElementById('history-container');
+            const imgElement = document.createElement('img');
+            imgElement.src = imageUrl;
+            imgElement.className = 'history-thumb';
+            imgElement.onclick = () => {
+                document.getElementById('image-preview').innerHTML = `
+                    <img src="${imageUrl}" 
+                         alt="History Image" 
+                         class="generated-image max-w-full max-h-[400px] rounded-lg image-zoom"
+                         id="generated-image">
+                `;
+                document.getElementById('image-preview').classList.add('has-image');
+                showNotification('Image loaded from history', 'info');
+            };
+            
+            // Add to beginning
+            if (historyContainer.firstChild) {
+                historyContainer.insertBefore(imgElement, historyContainer.firstChild);
+            } else {
+                historyContainer.appendChild(imgElement);
+            }
+        }
+
+        function loadMoreHistory() {
+            showNotification('Loading more images...', 'info');
+            // In a real app, this would load more images from backend
+        }
+
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notification-container');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'} 
+                       mr-3 text-${type === 'success' ? 'green' : type === 'error' ? 'red' : 'blue'}-400"></i>
+                    <div>${message}</div>
+                </div>
+            `;
+            
+            container.appendChild(notification);
+            
+            // Show notification
+            setTimeout(() => notification.classList.add('show'), 10);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Maker - AI Toolkit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .gradient-bg-2 {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .gradient-bg-3 {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .gradient-bg-4 {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        
+        .resume-preview-frame {
+            height: 600px;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+        }
+        
+        .template-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 3px solid transparent;
+        }
+        
+        .template-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .template-card.selected {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        
+        .skill-meter {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        
+        .skill-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            transition: width 0.5s ease;
+        }
+        
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+        
+        .color-option.selected {
+            border-color: #1f2937;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+        
+        .font-option {
+            padding: 8px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .font-option:hover {
+            border-color: #3b82f6;
+            background: #f3f4f6;
+        }
+        
+        .font-option.selected {
+            border-color: #3b82f6;
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            border-left: 4px solid;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            border-left-color: #10b981;
+        }
+        
+        .notification.error {
+            border-left-color: #ef4444;
+        }
+        
+        .notification.info {
+            border-left-color: #3b82f6;
+        }
+        
+        .section-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .section-dragging {
+            opacity: 0.5;
+            background: #e2e8f0;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #3b82f6);
+            transition: width 0.5s ease;
+        }
+        
+        .export-format {
+            padding: 12px 20px;
+            background: #f1f5f9;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .export-format:hover {
+            background: #e2e8f0;
+        }
+        
+        .export-format.selected {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+        
+        .ai-suggestion {
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #10b981;
+        }
+        
+        .resume-stats-card {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-purple-50 min-h-screen p-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div style="max-width:900px;margin:16px auto 0;padding:0 16px;">
+            {% for category, message in messages %}
+                <div style="padding:12px 16px;border-radius:8px;margin-bottom:8px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">{{ message }}</div>
+            {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    
+    <!-- Header Section -->
+    <div class="max-w-7xl mx-auto mb-8">
+        <div class="glass-panel rounded-2xl p-6 md:p-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-6 md:mb-0">
+                    <h1 class="text-3xl md:text-4xl font-bold text-gray-800 flex items-center">
+                        <i class="fas fa-file-alt text-blue-600 mr-3"></i>
+                        AI Resume Maker
+                    </h1>
+                    <p class="text-gray-600 mt-2">Create professional resumes with AI-powered suggestions</p>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row items-center space-y-3 sm:space-y-0 sm:space-x-4">
+                    <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-xl">
+                        <div class="flex items-center">
+                            <i class="fas fa-coins text-yellow-300 mr-2"></i>
+                            <div>
+                                <div class="text-sm">Cost per resume</div>
+                                <div class="font-bold text-xl">10 Credits</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-6 py-3 rounded-xl">
+                        <div class="flex items-center">
+                            <i class="fas fa-brain mr-2"></i>
+                            <div>
+                                <div class="text-sm">AI Assistance</div>
+                                <div class="font-bold text-xl">Enabled</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column: Resume Templates -->
+            <div class="lg:col-span-1">
+                <!-- Template Selection -->
+                <div class="glass-panel rounded-2xl p-6 mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-palette text-purple-500 mr-3"></i>
+                        Choose Template
+                    </h2>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <!-- Template 1: Modern -->
+                        <div class="template-card selected rounded-xl overflow-hidden" data-template="modern" onclick="selectTemplate('modern')">
+                            <div class="gradient-bg p-4 h-32 flex items-center justify-center">
+                                <div class="text-white text-center">
+                                    <i class="fas fa-star text-3xl mb-2"></i>
+                                    <div class="font-bold">Modern</div>
+                                </div>
+                            </div>
+                            <div class="p-3 bg-white">
+                                <div class="text-sm text-gray-600">Clean & Professional</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Template 2: Creative -->
+                        <div class="template-card rounded-xl overflow-hidden" data-template="creative" onclick="selectTemplate('creative')">
+                            <div class="gradient-bg-2 p-4 h-32 flex items-center justify-center">
+                                <div class="text-white text-center">
+                                    <i class="fas fa-paint-brush text-3xl mb-2"></i>
+                                    <div class="font-bold">Creative</div>
+                                </div>
+                            </div>
+                            <div class="p-3 bg-white">
+                                <div class="text-sm text-gray-600">Design & Arts</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Template 3: Executive -->
+                        <div class="template-card rounded-xl overflow-hidden" data-template="executive" onclick="selectTemplate('executive')">
+                            <div class="bg-gradient-to-r from-gray-800 to-gray-900 p-4 h-32 flex items-center justify-center">
+                                <div class="text-white text-center">
+                                    <i class="fas fa-user-tie text-3xl mb-2"></i>
+                                    <div class="font-bold">Executive</div>
+                                </div>
+                            </div>
+                            <div class="p-3 bg-white">
+                                <div class="text-sm text-gray-600">Senior Level</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Template 4: Minimal -->
+                        <div class="template-card rounded-xl overflow-hidden" data-template="minimal" onclick="selectTemplate('minimal')">
+                            <div class="bg-gradient-to-r from-gray-100 to-gray-200 p-4 h-32 flex items-center justify-center">
+                                <div class="text-gray-800 text-center">
+                                    <i class="fas fa-minus-circle text-3xl mb-2"></i>
+                                    <div class="font-bold">Minimal</div>
+                                </div>
+                            </div>
+                            <div class="p-3 bg-white">
+                                <div class="text-sm text-gray-600">Simple & Clean</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Template 5: Tech -->
+                        <div class="template-card rounded-xl overflow-hidden" data-template="tech" onclick="selectTemplate('tech')">
+                            <div class="bg-gradient-to-r from-green-500 to-blue-500 p-4 h-32 flex items-center justify-center">
+                                <div class="text-white text-center">
+                                    <i class="fas fa-code text-3xl mb-2"></i>
+                                    <div class="font-bold">Tech</div>
+                                </div>
+                            </div>
+                            <div class="p-3 bg-white">
+                                <div class="text-sm text-gray-600">IT Professionals</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Template 6: Academic -->
+                        <div class="template-card rounded-xl overflow-hidden" data-template="academic" onclick="selectTemplate('academic')">
+                            <div class="bg-gradient-to-r from-red-500 to-orange-500 p-4 h-32 flex items-center justify-center">
+                                <div class="text-white text-center">
+                                    <i class="fas fa-graduation-cap text-3xl mb-2"></i>
+                                    <div class="font-bold">Academic</div>
+                                </div>
+                            </div>
+                            <div class="p-3 bg-white">
+                                <div class="text-sm text-gray-600">Students & Researchers</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Template 7: Modern2 -->
+                        <div class="template-card rounded-xl overflow-hidden" data-template="modern2" onclick="selectTemplate('modern2')">
+                            <div class="gradient-bg-3 p-4 h-32 flex items-center justify-center">
+                                <div class="text-white text-center">
+                                    <i class="fas fa-bolt text-3xl mb-2"></i>
+                                    <div class="font-bold">Modern 2</div>
+                                </div>
+                            </div>
+                            <div class="p-3 bg-white">
+                                <div class="text-sm text-gray-600">Contemporary</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Template 8: Creative2 -->
+                        <div class="template-card rounded-xl overflow-hidden" data-template="creative2" onclick="selectTemplate('creative2')">
+                            <div class="gradient-bg-4 p-4 h-32 flex items-center justify-center">
+                                <div class="text-white text-center">
+                                    <i class="fas fa-magic text-3xl mb-2"></i>
+                                    <div class="font-bold">Creative 2</div>
+                                </div>
+                            </div>
+                            <div class="p-3 bg-white">
+                                <div class="text-sm text-gray-600">Artistic</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customization Options -->
+                <div class="glass-panel rounded-2xl p-6 mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-sliders-h text-blue-500 mr-3"></i>
+                        Customization
+                    </h2>
+                    
+                    <!-- Color Scheme -->
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-medium mb-3">Color Scheme</label>
+                        <div class="flex flex-wrap gap-3">
+                            <div class="color-option bg-blue-600 selected" data-color="blue" onclick="selectColor('blue')"></div>
+                            <div class="color-option bg-purple-600" data-color="purple" onclick="selectColor('purple')"></div>
+                            <div class="color-option bg-green-600" data-color="green" onclick="selectColor('green')"></div>
+                            <div class="color-option bg-red-600" data-color="red" onclick="selectColor('red')"></div>
+                            <div class="color-option bg-gray-800" data-color="dark" onclick="selectColor('dark')"></div>
+                            <div class="color-option bg-gradient-to-r from-blue-500 to-purple-500" data-color="gradient" onclick="selectColor('gradient')"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Font Selection -->
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-medium mb-3">Font Family</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="font-option selected" data-font="roboto" onclick="selectFont('roboto')" style="font-family: 'Roboto'">
+                                Roboto
+                            </div>
+                            <div class="font-option" data-font="opensans" onclick="selectFont('opensans')" style="font-family: 'Open Sans'">
+                                Open Sans
+                            </div>
+                            <div class="font-option" data-font="montserrat" onclick="selectFont('montserrat')" style="font-family: 'Montserrat'">
+                                Montserrat
+                            </div>
+                            <div class="font-option" data-font="lato" onclick="selectFont('lato')" style="font-family: 'Lato'">
+                                Lato
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Resume Sections -->
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-medium mb-3">Sections Order</label>
+                        <div id="sections-container" class="space-y-2">
+                            <div class="section-card cursor-move" data-section="contact">
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-grip-vertical text-gray-400 mr-3"></i>
+                                        <div>
+                                            <div class="font-medium">Contact Information</div>
+                                            <div class="text-sm text-gray-500">Name, email, phone, location</div>
+                                        </div>
+                                    </div>
+                                    <i class="fas fa-check-circle text-green-500"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="section-card cursor-move" data-section="summary">
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-grip-vertical text-gray-400 mr-3"></i>
+                                        <div>
+                                            <div class="font-medium">Professional Summary</div>
+                                            <div class="text-sm text-gray-500">Career objective & overview</div>
+                                        </div>
+                                    </div>
+                                    <i class="fas fa-check-circle text-green-500"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="section-card cursor-move" data-section="experience">
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-grip-vertical text-gray-400 mr-3"></i>
+                                        <div>
+                                            <div class="font-medium">Work Experience</div>
+                                            <div class="text-sm text-gray-500">Jobs, roles, achievements</div>
+                                        </div>
+                                    </div>
+                                    <i class="fas fa-check-circle text-green-500"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="section-card cursor-move" data-section="education">
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-grip-vertical text-gray-400 mr-3"></i>
+                                        <div>
+                                            <div class="font-medium">Education</div>
+                                            <div class="text-sm text-gray-500">Degrees, institutions</div>
+                                        </div>
+                                    </div>
+                                    <i class="fas fa-check-circle text-green-500"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resume Statistics -->
+                <div class="glass-panel rounded-2xl p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-chart-bar text-green-500 mr-3"></i>
+                        Resume Score
+                    </h2>
+                    
+                    <div class="resume-stats-card mb-4">
+                        <div class="text-4xl font-bold text-blue-600 mb-2" id="resume-score">85%</div>
+                        <div class="text-gray-600">ATS Compatibility Score</div>
+                        <div class="progress-bar mt-3">
+                            <div class="progress-fill" style="width: 85%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-700">Keywords Match</span>
+                                <span class="text-sm font-medium text-green-600">92%</span>
+                            </div>
+                            <div class="skill-meter">
+                                <div class="skill-fill" style="width: 92%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-700">Content Quality</span>
+                                <span class="text-sm font-medium text-green-600">88%</span>
+                            </div>
+                            <div class="skill-meter">
+                                <div class="skill-fill" style="width: 88%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-700">Formatting</span>
+                                <span class="text-sm font-medium text-green-600">95%</span>
+                            </div>
+                            <div class="skill-meter">
+                                <div class="skill-fill" style="width: 95%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Middle Column: Form Input -->
+            <div class="lg:col-span-1">
+                <!-- Personal Information -->
+                <div class="glass-panel rounded-2xl p-6 mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-user-circle text-blue-500 mr-3"></i>
+                        Personal Information
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <!-- Profile Picture -->
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-3">Profile Picture</label>
+                            <div class="flex items-center space-x-6">
+                                <div class="relative">
+                                    <div id="profile-preview" class="w-32 h-32 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden border-4 border-white shadow-lg">
+                                        <i class="fas fa-user text-gray-400 text-4xl"></i>
+                                        <img id="profile-image" class="hidden w-full h-full object-cover" alt="Profile">
+                                    </div>
+                                    <button onclick="document.getElementById('profile-upload').click()" 
+                                            class="absolute bottom-0 right-0 bg-blue-600 text-white p-2 rounded-full shadow-lg hover:bg-blue-700 transition-colors">
+                                        <i class="fas fa-camera"></i>
+                                    </button>
+                                </div>
+                                <div class="flex-1">
+                                    <input type="file" id="profile-upload" class="hidden" accept="image/*" onchange="handleProfileUpload(event)">
+                                    <div>
+                                        <button onclick="document.getElementById('profile-upload').click()" 
+                                                class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors mb-2">
+                                            <i class="fas fa-upload mr-2"></i>Upload Photo
+                                        </button>
+                                        <button onclick="removeProfilePicture()" 
+                                                class="bg-red-100 hover:bg-red-200 text-red-700 px-4 py-2 rounded-lg transition-colors">
+                                            <i class="fas fa-trash mr-2"></i>Remove
+                                        </button>
+                                    </div>
+                                    <p class="text-sm text-gray-500 mt-2">Recommended: 300×300 px, JPG/PNG format</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Basic Information -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Full Name *</label>
+                                <input type="text" id="full-name" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                                       placeholder="John Doe" value="John Doe">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Job Title *</label>
+                                <input type="text" id="job-title" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                                       placeholder="Senior Software Engineer" value="Senior Software Engineer">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Email *</label>
+                                <input type="email" id="email" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                                       placeholder="john@example.com" value="john@example.com">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Phone *</label>
+                                <input type="tel" id="phone" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                                       placeholder="+1 (555) 123-4567" value="+1 (555) 123-4567">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Location *</label>
+                                <input type="text" id="location" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                                       placeholder="New York, NY" value="New York, NY">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Website</label>
+                                <input type="url" id="website" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                                       placeholder="https://portfolio.com" value="https://johndoe.dev">
+                            </div>
+                        </div>
+                        
+                        <!-- Social Links -->
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Social Links</label>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div class="flex items-center border border-gray-300 rounded-lg p-3">
+                                    <i class="fab fa-linkedin text-blue-600 mr-3"></i>
+                                    <input type="url" id="linkedin" class="flex-1 border-none focus:ring-0" 
+                                           placeholder="LinkedIn profile URL" value="https://linkedin.com/in/johndoe">
+                                </div>
+                                <div class="flex items-center border border-gray-300 rounded-lg p-3">
+                                    <i class="fab fa-github text-gray-800 mr-3"></i>
+                                    <input type="url" id="github" class="flex-1 border-none focus:ring-0" 
+                                           placeholder="GitHub profile URL" value="https://github.com/johndoe">
+                                </div>
+                                <div class="flex items-center border border-gray-300 rounded-lg p-3">
+                                    <i class="fab fa-twitter text-blue-400 mr-3"></i>
+                                    <input type="url" id="twitter" class="flex-1 border-none focus:ring-0" 
+                                           placeholder="Twitter profile URL" value="https://twitter.com/johndoe">
+                                </div>
+                                <div class="flex items-center border border-gray-300 rounded-lg p-3">
+                                    <i class="fas fa-globe text-green-600 mr-3"></i>
+                                    <input type="url" id="portfolio" class="flex-1 border-none focus:ring-0" 
+                                           placeholder="Portfolio website" value="https://johndoe.dev">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Professional Summary -->
+                <div class="glass-panel rounded-2xl p-6 mb-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                            <i class="fas fa-file-alt text-purple-500 mr-3"></i>
+                            Professional Summary
+                        </h2>
+                    </div>
+                    
+                    <div>
+                        <textarea id="summary" class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 min-h-[150px]" 
+                                  placeholder="Experienced software engineer with 5+ years in full-stack development. Passionate about creating scalable applications and leading engineering teams. Proven track record of delivering high-quality software solutions.">
+Experienced Senior Software Engineer with 5+ years of expertise in full-stack development, specializing in JavaScript, Python, and cloud technologies. Proven track record of leading engineering teams to deliver scalable, high-performance applications. Passionate about clean code architecture, agile methodologies, and mentoring junior developers. Seeking to leverage technical leadership skills in a challenging senior role.</textarea>
+                        </textarea>
+                        
+                        <!-- AI Suggestions -->
+                        <div id="ai-suggestions" class="mt-4 space-y-3 hidden">
+                            <div class="ai-suggestion">
+                                <div class="font-medium text-gray-800 mb-1">AI Suggestion 1:</div>
+                                <div class="text-gray-600 text-sm">"Results-driven Senior Software Engineer with expertise in full-stack development..."</div>
+                                <button onclick="useSuggestion(1)" class="text-blue-600 hover:text-blue-800 text-sm mt-2">
+                                    <i class="fas fa-check mr-1"></i>Use this
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Work Experience -->
+                <div class="glass-panel rounded-2xl p-6 mb-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                            <i class="fas fa-briefcase text-green-500 mr-3"></i>
+                            Work Experience
+                        </h2>
+                        <button onclick="addExperience()" class="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white px-4 py-2 rounded-lg transition-all">
+                            <i class="fas fa-plus mr-2"></i>Add Experience
+                        </button>
+                    </div>
+                    
+                    <div id="experience-container" class="space-y-4">
+                        <!-- Experience 1 -->
+                        <div class="section-card">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h3 class="font-bold text-lg text-gray-800">Senior Software Engineer</h3>
+                                    <div class="text-gray-600">Tech Solutions Inc.</div>
+                                    <div class="text-sm text-gray-500">Jan 2020 - Present • New York, NY</div>
+                                </div>
+                                <button onclick="removeExperience(this)" class="text-red-500 hover:text-red-700">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                            <textarea class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm min-h-[100px]">
+• Led a team of 5 developers in building scalable web applications using React and Node.js
+• Improved application performance by 40% through code optimization and caching strategies
+• Implemented CI/CD pipelines reducing deployment time by 60%
+• Collaborated with product managers to define technical requirements and roadmaps</textarea>
+                        </div>
+                        
+                        <!-- Experience 2 -->
+                        <div class="section-card">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h3 class="font-bold text-lg text-gray-800">Software Developer</h3>
+                                    <div class="text-gray-600">Digital Innovations LLC</div>
+                                    <div class="text-sm text-gray-500">Jun 2018 - Dec 2019 • San Francisco, CA</div>
+                                </div>
+                                <button onclick="removeExperience(this)" class="text-red-500 hover:text-red-700">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                            <textarea class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm min-h-[100px]">
+• Developed responsive web applications using React, Node.js, and MongoDB
+• Reduced bug reports by 30% through comprehensive testing and code reviews
+• Collaborated with UX designers to create user-friendly interfaces
+• Implemented RESTful APIs that served 10,000+ daily active users</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Education -->
+                <div class="glass-panel rounded-2xl p-6 mb-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                            <i class="fas fa-graduation-cap text-yellow-500 mr-3"></i>
+                            Education
+                        </h2>
+                        <button onclick="addEducation()" class="bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-700 hover:to-orange-700 text-white px-4 py-2 rounded-lg transition-all">
+                            <i class="fas fa-plus mr-2"></i>Add Education
+                        </button>
+                    </div>
+                    
+                    <div id="education-container" class="space-y-4">
+                        <!-- Education 1 -->
+                        <div class="section-card">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h3 class="font-bold text-lg text-gray-800">Master of Computer Science</h3>
+                                    <div class="text-gray-600">Stanford University</div>
+                                    <div class="text-sm text-gray-500">2018 • GPA: 3.8/4.0</div>
+                                </div>
+                                <button onclick="removeEducation(this)" class="text-red-500 hover:text-red-700">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                            <textarea class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm min-h-[80px]">
+• Specialization: Machine Learning and Artificial Intelligence
+• Thesis: "Deep Learning Algorithms for Image Recognition Systems"
+• Relevant Coursework: Advanced Algorithms, Data Structures, Distributed Systems</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Preview & Export -->
+            <div class="lg:col-span-1">
+                <!-- Resume Preview -->
+                <div class="glass-panel rounded-2xl p-6 mb-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                            <i class="fas fa-eye text-blue-500 mr-3"></i>
+                            Live Preview
+                        </h2>
+                        <button onclick="generateResume()" class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-6 py-3 rounded-lg font-medium transition-all">
+                            <i class="fas fa-sync-alt mr-2"></i>Update Preview
+                        </button>
+                    </div>
+                    
+                    <form id="resumeSaveForm" method="POST" action="/resume-maker" style="margin-top:12px;">
+                        <input type="hidden" name="name" id="save-name">
+                        <input type="hidden" name="email" id="save-email">
+                        <input type="hidden" name="phone" id="save-phone">
+                        <input type="hidden" name="summary" id="save-summary">
+                        <input type="hidden" name="experience" id="save-experience">
+                        <input type="hidden" name="education" id="save-education">
+                        <input type="hidden" name="skills" id="save-skills">
+                        <button type="button" onclick="saveResumeToAccount()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-lg font-medium transition-all">
+                            <i class="fas fa-save mr-2"></i>Save to My Account (10 credits)
+                        </button>
+                        <p style="font-size:12px;color:#6b7280;margin-top:6px;">Saves this resume to your account so you can download it later. The live preview above is free; saving costs 10 credits.</p>
+                    </form>
+                    {% if show_preview and resume_id %}
+                    <div style="margin-top:12px;padding:12px;border-radius:8px;background:#ecfdf5;border:1px solid #6ee7b7;">
+                        ✅ Resume saved to your account. <a href="/download-resume/{{ resume_id }}" style="color:#047857;text-decoration:underline;">Download saved resume</a>
+                    </div>
+                    {% endif %}
+                    <div class="resume-preview-frame" id="resume-preview">
+                        <!-- Resume will be rendered here -->
+                        <div class="p-8">
+                            <div class="text-center py-12">
+                                <div class="text-5xl text-gray-300 mb-4">
+                                    <i class="fas fa-file-alt"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-600 mb-2">Your Resume Preview</h3>
+                                <p class="text-gray-500">Fill in your details and click "Update Preview" to see your professional resume</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Skills Section -->
+                <div class="glass-panel rounded-2xl p-6 mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-cogs text-red-500 mr-3"></i>
+                        Skills & Expertise
+                    </h2>
+                    
+                    <div class="mb-4">
+                        <label class="block text-gray-700 font-medium mb-2">Technical Skills</label>
+                        <textarea id="technical-skills" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 min-h-[100px]" 
+                                  placeholder="JavaScript, Python, React, Node.js, AWS, Docker, Git, REST APIs, MongoDB, PostgreSQL">
+JavaScript (Expert), Python (Advanced), React (Expert), Node.js (Advanced), AWS (Intermediate), Docker (Intermediate), Git (Expert), REST APIs (Expert), MongoDB (Advanced), PostgreSQL (Intermediate), TypeScript (Advanced), GraphQL (Intermediate)</textarea>
+                        <div class="text-sm text-gray-500 mt-2">Add skill levels in parentheses: (Expert), (Advanced), (Intermediate)</div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-gray-700 font-medium mb-2">Soft Skills</label>
+                        <textarea id="soft-skills" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 min-h-[80px]"
+                                  placeholder="Team Leadership, Project Management, Communication, Problem Solving">
+Team Leadership, Project Management, Communication, Problem Solving, Agile Methodologies, Mentoring, Critical Thinking, Time Management</textarea>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Languages</label>
+                        <textarea id="languages" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 min-h-[60px]"
+                                  placeholder="English (Native), Spanish (Fluent), French (Intermediate)">
+English (Native), Spanish (Fluent), French (Intermediate)</textarea>
+                    </div>
+                </div>
+
+                <!-- Export Options -->
+                <div class="glass-panel rounded-2xl p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-download text-green-500 mr-3"></i>
+                        Export & Download
+                    </h2>
+                    
+                    <!-- Format Selection -->
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-medium mb-3">Export Format</label>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <div class="export-format selected" data-format="pdf" onclick="selectExportFormat('pdf')">
+                                <i class="fas fa-file-pdf text-2xl mb-2"></i>
+                                <div>PDF</div>
+                            </div>
+                            <div class="export-format" data-format="docx" onclick="selectExportFormat('docx')">
+                                <i class="fas fa-file-word text-2xl mb-2"></i>
+                                <div>DOCX</div>
+                            </div>
+                            <div class="export-format" data-format="txt" onclick="selectExportFormat('txt')">
+                                <i class="fas fa-file-alt text-2xl mb-2"></i>
+                                <div>TXT</div>
+                            </div>
+                            <div class="export-format" data-format="json" onclick="selectExportFormat('json')">
+                                <i class="fas fa-file-code text-2xl mb-2"></i>
+                                <div>JSON</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Export Buttons -->
+                    <div class="space-y-3">
+                        <button onclick="downloadResume()" 
+                                class="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white py-3 rounded-xl font-medium transition-all flex items-center justify-center">
+                            <i class="fas fa-download mr-2"></i>Download Resume (10 Credits)
+                        </button>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="printResume()" 
+                                    class="bg-gray-100 hover:bg-gray-200 text-gray-700 py-3 rounded-xl font-medium transition-colors flex items-center justify-center">
+                                <i class="fas fa-print mr-2"></i>Print
+                            </button>
+                            <button onclick="shareResume()" 
+                                    class="bg-blue-100 hover:bg-blue-200 text-blue-700 py-3 rounded-xl font-medium transition-colors flex items-center justify-center">
+                                <i class="fas fa-share-alt mr-2"></i>Share
+                            </button>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="saveToProfile()" 
+                                    class="bg-purple-100 hover:bg-purple-200 text-purple-700 py-3 rounded-xl font-medium transition-colors flex items-center justify-center">
+                                <i class="fas fa-save mr-2"></i>Save Draft
+                            </button>
+                            <button onclick="resetForm()" 
+                                    class="bg-red-100 hover:bg-red-200 text-red-700 py-3 rounded-xl font-medium transition-colors flex items-center justify-center">
+                                <i class="fas fa-redo mr-2"></i>Reset All
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back to Dashboard -->
+    <div class="max-w-7xl mx-auto mt-8 text-center">
+        <a href="/dashboard" 
+           class="inline-flex items-center text-blue-600 hover:text-blue-800 font-medium text-lg">
+            <i class="fas fa-arrow-left mr-2"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+
+    <script>
+        // Global variables
+        let selectedTemplate = 'modern';
+        let selectedColor = 'blue';
+        let selectedFont = 'roboto';
+        let selectedFormat = 'pdf';
+        let profileImage = null;
+        
+        // DOM Ready
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize drag and drop for sections
+            initDragAndDrop();
+            
+            // Auto-update preview on input changes
+            document.querySelectorAll('input, textarea').forEach(element => {
+                element.addEventListener('input', function() {
+                    updateResumeScore();
+                });
+            });
+            
+            // Generate initial preview
+            generateResume();
+        });
+        
+        // Template selection
+        function selectTemplate(template) {
+            selectedTemplate = template;
+            document.querySelectorAll('.template-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            document.querySelector(`.template-card[data-template="${template}"]`).classList.add('selected');
+            generateResume();
+            showNotification(`Template changed to ${template.charAt(0).toUpperCase() + template.slice(1)}`, 'success');
+        }
+        
+        // Color selection
+        function selectColor(color) {
+            selectedColor = color;
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.querySelector(`.color-option[data-color="${color}"]`).classList.add('selected');
+            generateResume();
+        }
+        
+        // Font selection
+        function selectFont(font) {
+            selectedFont = font;
+            document.querySelectorAll('.font-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.querySelector(`.font-option[data-font="${font}"]`).classList.add('selected');
+            generateResume();
+        }
+        
+        // Export format selection
+        function selectExportFormat(format) {
+            selectedFormat = format;
+            document.querySelectorAll('.export-format').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.querySelector(`.export-format[data-format="${format}"]`).classList.add('selected');
+        }
+        
+        // Handle profile picture upload
+        function handleProfileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (!file.type.match('image.*')) {
+                    showNotification('Please select an image file', 'error');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    profileImage = e.target.result;
+                    document.getElementById('profile-image').src = profileImage;
+                    document.getElementById('profile-image').classList.remove('hidden');
+                    document.querySelector('#profile-preview i').classList.add('hidden');
+                    generateResume();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        function removeProfilePicture() {
+            profileImage = null;
+            document.getElementById('profile-image').classList.add('hidden');
+            document.querySelector('#profile-preview i').classList.remove('hidden');
+            document.getElementById('profile-upload').value = '';
+            generateResume();
+        }
+        
+        // Add experience section
+        function addExperience() {
+            const container = document.getElementById('experience-container');
+            const newExperience = document.createElement('div');
+            newExperience.className = 'section-card';
+            newExperience.innerHTML = `
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <input type="text" class="font-bold text-lg text-gray-800 bg-transparent border-b border-gray-300 focus:border-blue-500 focus:outline-none w-64" 
+                               placeholder="Job Title" value="Software Developer">
+                        <input type="text" class="text-gray-600 bg-transparent border-b border-gray-300 focus:border-blue-500 focus:outline-none w-48 mt-1" 
+                               placeholder="Company Name" value="New Company">
+                        <input type="text" class="text-sm text-gray-500 bg-transparent border-b border-gray-300 focus:border-blue-500 focus:outline-none w-64 mt-1" 
+                               placeholder="Dates & Location" value="2023 - Present • City, State">
+                    </div>
+                    <button onclick="removeExperience(this)" class="text-red-500 hover:text-red-700">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                <textarea class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm min-h-[100px]" 
+                          placeholder="• Describe your responsibilities and achievements\n• Use bullet points for clarity\n• Quantify results when possible">
+• Developed new features and maintained existing codebase
+• Collaborated with team members on project planning
+• Participated in code reviews and testing</textarea>
+            `;
+            container.appendChild(newExperience);
+            showNotification('New experience section added', 'success');
+        }
+        
+        function removeExperience(button) {
+            if (document.querySelectorAll('#experience-container .section-card').length > 1) {
+                button.closest('.section-card').remove();
+                showNotification('Experience section removed', 'info');
+            } else {
+                showNotification('At least one experience section is required', 'error');
+            }
+        }
+        
+        // Add education section
+        function addEducation() {
+            const container = document.getElementById('education-container');
+            const newEducation = document.createElement('div');
+            newEducation.className = 'section-card';
+            newEducation.innerHTML = `
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <input type="text" class="font-bold text-lg text-gray-800 bg-transparent border-b border-gray-300 focus:border-blue-500 focus:outline-none w-64" 
+                               placeholder="Degree" value="Bachelor of Science">
+                        <input type="text" class="text-gray-600 bg-transparent border-b border-gray-300 focus:border-blue-500 focus:outline-none w-48 mt-1" 
+                               placeholder="Institution" value="University Name">
+                        <input type="text" class="text-sm text-gray-500 bg-transparent border-b border-gray-300 focus:border-blue-500 focus:outline-none w-64 mt-1" 
+                               placeholder="Dates & Details" value="2014 - 2018 • GPA: 3.5/4.0">
+                    </div>
+                    <button onclick="removeEducation(this)" class="text-red-500 hover:text-red-700">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                <textarea class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm min-h-[80px]" 
+                          placeholder="• Relevant coursework\n• Honors and awards\n• Extracurricular activities">
+• Relevant coursework: Data Structures, Algorithms, Web Development
+• Dean's List (3 semesters)
+• President of Computer Science Club</textarea>
+            `;
+            container.appendChild(newEducation);
+            showNotification('New education section added', 'success');
+        }
+        
+        function removeEducation(button) {
+            if (document.querySelectorAll('#education-container .section-card').length > 1) {
+                button.closest('.section-card').remove();
+                showNotification('Education section removed', 'info');
+            } else {
+                showNotification('At least one education section is required', 'error');
+            }
+        }
+        
+        // Generate AI summary
+        function useSuggestion(index) {
+            const suggestions = document.querySelectorAll('.ai-suggestion .text-gray-600');
+            if (suggestions[index]) {
+                document.getElementById('summary').value = suggestions[index].textContent.replace(/^"|"$/g, '');
+                showNotification('Suggestion applied to summary', 'success');
+            }
+        }
+        
+        // Generate resume preview
+        function generateResume() {
+            const preview = document.getElementById('resume-preview');
+            
+            // Get form data
+            const formData = {
+                name: document.getElementById('full-name').value,
+                title: document.getElementById('job-title').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                location: document.getElementById('location').value,
+                website: document.getElementById('website').value,
+                linkedin: document.getElementById('linkedin').value,
+                github: document.getElementById('github').value,
+                twitter: document.getElementById('twitter').value,
+                portfolio: document.getElementById('portfolio').value,
+                summary: document.getElementById('summary').value,
+                technicalSkills: document.getElementById('technical-skills').value,
+                softSkills: document.getElementById('soft-skills').value,
+                languages: document.getElementById('languages').value,
+                profileImage: profileImage
+            };
+            
+            // Get experiences
+            const experiences = [];
+            document.querySelectorAll('#experience-container .section-card').forEach(card => {
+                const title = card.querySelector('input[placeholder="Job Title"]')?.value || '';
+                const company = card.querySelector('input[placeholder="Company Name"]')?.value || '';
+                const details = card.querySelector('input[placeholder="Dates & Location"]')?.value || '';
+                const description = card.querySelector('textarea')?.value || '';
+                if (title || company) {
+                    experiences.push({ title, company, details, description });
+                }
+            });
+            
+            // Get education
+            const educations = [];
+            document.querySelectorAll('#education-container .section-card').forEach(card => {
+                const degree = card.querySelector('input[placeholder="Degree"]')?.value || '';
+                const institution = card.querySelector('input[placeholder="Institution"]')?.value || '';
+                const details = card.querySelector('input[placeholder="Dates & Details"]')?.value || '';
+                const description = card.querySelector('textarea')?.value || '';
+                if (degree || institution) {
+                    educations.push({ degree, institution, details, description });
+                }
+            });
+            
+            // Generate HTML based on selected template
+            let resumeHTML = generateTemplateHTML(selectedTemplate, formData, experiences, educations);
+            
+            // Update preview
+            preview.innerHTML = resumeHTML;
+            
+            // Update resume score
+            updateResumeScore();
+            
+            showNotification('Resume preview updated', 'success');
+        }
+        
+        function generateTemplateHTML(template, data, experiences, educations) {
+            // Color classes based on selection
+            const colorClasses = {
+                blue: 'bg-blue-600 text-blue-600 border-blue-600',
+                purple: 'bg-purple-600 text-purple-600 border-purple-600',
+                green: 'bg-green-600 text-green-600 border-green-600',
+                red: 'bg-red-600 text-red-600 border-red-600',
+                dark: 'bg-gray-800 text-gray-800 border-gray-800',
+                gradient: 'bg-gradient-to-r from-blue-500 to-purple-500 text-transparent bg-clip-text border-blue-500'
+            };
+            
+            const colorClass = colorClasses[selectedColor] || colorClasses.blue;
+            
+            // Template-specific HTML generation
+            let html = '';
+            
+            switch(template) {
+                case 'modern':
+                    html = generateModernTemplate(data, experiences, educations, colorClass);
+                    break;
+                case 'creative':
+                    html = generateCreativeTemplate(data, experiences, educations, colorClass);
+                    break;
+                case 'executive':
+                    html = generateExecutiveTemplate(data, experiences, educations, colorClass);
+                    break;
+                case 'minimal':
+                    html = generateMinimalTemplate(data, experiences, educations, colorClass);
+                    break;
+                case 'tech':
+                    html = generateTechTemplate(data, experiences, educations, colorClass);
+                    break;
+                case 'academic':
+                    html = generateAcademicTemplate(data, experiences, educations, colorClass);
+                    break;
+                case 'modern2':
+                    html = generateModern2Template(data, experiences, educations, colorClass);
+                    break;
+                case 'creative2':
+                    html = generateCreative2Template(data, experiences, educations, colorClass);
+                    break;
+                default:
+                    html = generateModernTemplate(data, experiences, educations, colorClass);
+            }
+            
+            return html;
+        }
+        
+        // Template generators (simplified for example)
+        function generateModernTemplate(data, experiences, educations, colorClass) {
+            return `
+                <div class="p-8" style="font-family: ${selectedFont === 'roboto' ? 'Roboto' : selectedFont === 'opensans' ? 'Open Sans' : selectedFont === 'montserrat' ? 'Montserrat' : 'Lato'}, sans-serif;">
+                    <div class="flex justify-between items-start mb-8">
+                        <div>
+                            <h1 class="text-3xl font-bold text-gray-800 mb-2">${data.name}</h1>
+                            <h2 class="text-xl ${colorClass.split(' ')[0]} font-medium mb-4">${data.title}</h2>
+                            <div class="flex flex-wrap gap-4 text-gray-600">
+                                <div class="flex items-center">
+                                    <i class="fas fa-envelope mr-2"></i>
+                                    <span>${data.email}</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fas fa-phone mr-2"></i>
+                                    <span>${data.phone}</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fas fa-map-marker-alt mr-2"></i>
+                                    <span>${data.location}</span>
+                                </div>
+                            </div>
+                        </div>
+                        ${data.profileImage ? `
+                            <div class="w-32 h-32 rounded-full overflow-hidden border-4 ${colorClass.split(' ')[1]}">
+                                <img src="${data.profileImage}" alt="${data.name}" class="w-full h-full object-cover">
+                            </div>
+                        ` : ''}
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-8">
+                        <div class="col-span-2">
+                            <div class="mb-6">
+                                <h3 class="text-lg font-bold ${colorClass.split(' ')[1]} mb-3 border-b-2 ${colorClass.split(' ')[2]} pb-2">Professional Summary</h3>
+                                <p class="text-gray-700">${data.summary}</p>
+                            </div>
+                            
+                            <div class="mb-6">
+                                <h3 class="text-lg font-bold ${colorClass.split(' ')[1]} mb-3 border-b-2 ${colorClass.split(' ')[2]} pb-2">Work Experience</h3>
+                                ${experiences.map(exp => `
+                                    <div class="mb-4">
+                                        <h4 class="font-bold text-gray-800">${exp.title}</h4>
+                                        <div class="text-gray-600">${exp.company} • ${exp.details}</div>
+                                        <div class="text-gray-700 mt-2">${exp.description.replace(/\n/g, '<br>')}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="mb-6">
+                                <h3 class="text-lg font-bold ${colorClass.split(' ')[1]} mb-3 border-b-2 ${colorClass.split(' ')[2]} pb-2">Skills</h3>
+                                <div class="text-gray-700">${data.technicalSkills.replace(/, /g, '<br>')}</div>
+                            </div>
+                            
+                            <div class="mb-6">
+                                <h3 class="text-lg font-bold ${colorClass.split(' ')[1]} mb-3 border-b-2 ${colorClass.split(' ')[2]} pb-2">Education</h3>
+                                ${educations.map(edu => `
+                                    <div class="mb-3">
+                                        <h4 class="font-bold text-gray-800">${edu.degree}</h4>
+                                        <div class="text-gray-600">${edu.institution}</div>
+                                        <div class="text-sm text-gray-500">${edu.details}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Other template generators would be similar but with different layouts
+        function generateCreativeTemplate(data, experiences, educations, colorClass) {
+            return `<div class="p-8"><h1 class="text-3xl font-bold">Creative Template Preview</h1><p>${data.name} - ${data.title}</p></div>`;
+        }
+        
+        function generateExecutiveTemplate(data, experiences, educations, colorClass) {
+            return `<div class="p-8"><h1 class="text-3xl font-bold">Executive Template Preview</h1><p>${data.name} - ${data.title}</p></div>`;
+        }
+        
+        // ... similar functions for other templates
+        
+        function updateResumeScore() {
+            // Calculate score based on form completion
+            let score = 0;
+            const fields = ['full-name', 'job-title', 'email', 'phone', 'location', 'summary'];
+            let completedFields = 0;
+            
+            fields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (field && field.value.trim().length > 0) {
+                    completedFields++;
+                }
+            });
+            
+            score = Math.min(100, Math.round((completedFields / fields.length) * 100));
+            document.getElementById('resume-score').textContent = score + '%';
+            document.querySelector('.progress-fill').style.width = score + '%';
+        }
+        
+        function initDragAndDrop() {
+            const container = document.getElementById('sections-container');
+            let draggedItem = null;
+            
+            container.querySelectorAll('.section-card').forEach(item => {
+                item.setAttribute('draggable', 'true');
+                
+                item.addEventListener('dragstart', function(e) {
+                    draggedItem = this;
+                    this.classList.add('section-dragging');
+                });
+                
+                item.addEventListener('dragend', function() {
+                    this.classList.remove('section-dragging');
+                    draggedItem = null;
+                });
+            });
+            
+            container.addEventListener('dragover', function(e) {
+                e.preventDefault();
+            });
+            
+            container.addEventListener('drop', function(e) {
+                e.preventDefault();
+                if (draggedItem) {
+                    const afterElement = getDragAfterElement(container, e.clientY);
+                    if (afterElement) {
+                        container.insertBefore(draggedItem, afterElement);
+                    } else {
+                        container.appendChild(draggedItem);
+                    }
+                    showNotification('Sections reordered', 'success');
+                }
+            });
+        }
+        
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.section-card:not(.section-dragging)')];
+            
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+        
+        // Export functions
+        function downloadResume() {
+            showNotification(`Downloading resume as ${selectedFormat.toUpperCase()}... (10 Credits deducted)`, 'success');
+            // In real implementation, this would send data to backend for conversion
+        }
+        
+        function printResume() {
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>Resume - ${document.getElementById('full-name').value}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; margin: 20px; }
+                            @media print {
+                                body { margin: 0; }
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        ${document.getElementById('resume-preview').innerHTML}
+                        <script>
+                            window.onload = function() { window.print(); window.close(); }
+                        <\/script>
+                    </body>
+                </html>
+            `);
+        }
+        
+        function shareResume() {
+            if (navigator.share) {
+                navigator.share({
+                    title: `Resume - ${document.getElementById('full-name').value}`,
+                    text: `Check out my professional resume created with AI Resume Maker`,
+                    url: window.location.href
+                });
+            } else {
+                showNotification('Share feature requires modern browser', 'info');
+            }
+        }
+        
+        function saveToProfile() { saveResumeToAccount(); }
+        function saveResumeToAccount() {
+            var name = (document.getElementById('full-name') || {}).value || '';
+            var email = (document.getElementById('email') || {}).value || '';
+            var phone = (document.getElementById('phone') || {}).value || '';
+            var summary = (document.getElementById('summary') || {}).value || '';
+            var skills = [document.getElementById('technical-skills'), document.getElementById('soft-skills')]
+                .map(function (el) { return el ? el.value : ''; }).filter(Boolean).join(', ');
+            function cardText(sel) {
+                return Array.prototype.map.call(document.querySelectorAll(sel),
+                    function (c) { return c.innerText.trim(); }).filter(Boolean).join('\n\n');
+            }
+            if (!name.trim() || !summary.trim()) {
+                showNotification('Please enter at least your name and a professional summary before saving.', 'error');
+                return;
+            }
+            document.getElementById('save-name').value = name;
+            document.getElementById('save-email').value = email;
+            document.getElementById('save-phone').value = phone;
+            document.getElementById('save-summary').value = summary;
+            document.getElementById('save-experience').value = cardText('#experience-container .section-card');
+            document.getElementById('save-education').value = cardText('#education-container .section-card');
+            document.getElementById('save-skills').value = skills;
+            document.getElementById('resumeSaveForm').submit();
+        }
+        
+        function resetForm() {
+            if (confirm('Are you sure you want to reset all fields? This cannot be undone.')) {
+                document.querySelectorAll('input[type="text"], input[type="email"], input[type="tel"], input[type="url"], textarea').forEach(field => {
+                    field.value = '';
+                });
+                removeProfilePicture();
+                generateResume();
+                showNotification('Form reset successfully', 'success');
+            }
+        }
+        
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notification-container');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'} 
+                       mr-3 text-${type === 'success' ? 'green' : type === 'error' ? 'red' : 'blue'}-500"></i>
+                    <div class="font-medium">${message}</div>
+                </div>
+            `;
+            
+            container.appendChild(notification);
+            
+            setTimeout(() => notification.classList.add('show'), 10);
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

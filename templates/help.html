@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help - AI Toolkit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-purple-50 min-h-screen p-4">
+    <div class="max-w-3xl mx-auto">
+        <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 mt-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2 flex items-center">
+                <i class="fas fa-question-circle text-blue-600 mr-3"></i>
+                Help
+            </h1>
+            <p class="text-gray-500 text-sm mb-6">AI Toolkit v1.0.0 &middot; How to use the app</p>
+
+            <div class="space-y-5 text-gray-700 leading-relaxed">
+                <section>
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2">Getting started</h2>
+                    <p>Sign up with your name, email, and a password (at least 8 characters). New accounts receive 100 free credits. Log in, open the dashboard, and pick a tool.</p>
+                </section>
+
+                <section>
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2">Credits</h2>
+                    <p>Each tool shows its cost on its page (for example, summarizer 1 credit, PDF summarizer 3 credits, resume maker 10 credits). While the app runs in demo mode (no OpenAI key configured), every tool is free and costs 0 credits — demo replies are clearly labelled as demos. There is currently no way to buy credits; when your credits run out, the tools will refuse until more are granted.</p>
+                </section>
+
+                <section>
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2">Demo mode vs live AI</h2>
+                    <p>Without an OpenAI key the tools do honest local demo work (for example, a summary shows the first sentences of your text) and every reply starts with "[Demo — no OpenAI key set]". With a key configured, the same tools give real AI replies and charge the listed credits. The image generator is not connected to any image provider yet, so it always shows a notice instead of an image and charges 0 credits.</p>
+                </section>
+
+                <section>
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2">PDF summarizer and PDF chat</h2>
+                    <p>Upload a PDF (up to 50 MB) and press "Summarize PDF". The file is deleted from the server right after processing. Once a PDF has been summarized, the "Chat with Your PDF" box below it lets you ask questions about that document — answers come only from the document's text.</p>
+                </section>
+
+                <section>
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2">Resume maker</h2>
+                    <p>Fill in your details and press "Save to My Account" (10 credits). The saved resume appears on your profile and can be downloaded from the link shown after saving.</p>
+                </section>
+
+                <section>
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2">Common problems</h2>
+                    <ul class="list-disc pl-6 space-y-1">
+                        <li><strong>"Insufficient credits"</strong> — you have fewer credits than the tool costs. In demo mode tools are free, so this only happens with live AI enabled.</li>
+                        <li><strong>"Invalid email or password"</strong> — check your email and password, or sign up if you have no account yet. Passwords are case-sensitive.</li>
+                        <li><strong>A tool shows a demo label</strong> — that is expected while no OpenAI key is configured; it is not an error.</li>
+                        <li><strong>PDF chat says no PDF has been summarized yet</strong> — summarize a PDF on the PDF page first, then ask questions.</li>
+                    </ul>
+                </section>
+
+                <section>
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2">Support</h2>
+                    <p>AI Toolkit is a small personal project and there is no support desk or support email yet. If something breaks, the app's error pages will say so; try again later.</p>
+                </section>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-gray-200 text-center text-sm text-gray-500">
+                <a href="/" class="text-blue-600 hover:text-blue-800 font-medium mr-4">Home</a>
+                <a href="/terms" class="text-blue-600 hover:text-blue-800 font-medium mr-4">Terms of Service</a>
+                <a href="/privacy" class="text-blue-600 hover:text-blue-800 font-medium">Privacy Policy</a>
+                <p class="mt-4">&copy; 2026 AI Toolkit. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

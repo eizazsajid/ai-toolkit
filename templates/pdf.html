@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Summarizer - AI Toolkit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .upload-area {
+            border: 3px dashed #cbd5e1;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-area.dragover {
+            border-color: #3b82f6;
+            background-color: rgba(59, 130, 246, 0.05);
+        }
+        
+        .pdf-preview {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+        
+        .summary-box {
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .file-info-card {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        }
+        
+        .extracted-text {
+            font-family: 'Courier New', monospace;
+            background: #f8fafc;
+        }
+        
+        .page-thumbnail {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .page-thumbnail:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .page-thumbnail.active {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            border-left: 4px solid;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            border-left-color: #10b981;
+        }
+        
+        .notification.error {
+            border-left-color: #ef4444;
+        }
+        
+        .notification.info {
+            border-left-color: #3b82f6;
+        }
+        
+        .summary-length-option {
+            padding: 10px 20px;
+            background: #f1f5f9;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .summary-length-option:hover {
+            background: #e2e8f0;
+        }
+        
+        .summary-length-option.active {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+        
+        .language-option {
+            padding: 8px 16px;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .language-option:hover {
+            background: #e2e8f0;
+        }
+        
+        .language-option.active {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+        
+        .chat-bubble {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            margin-bottom: 12px;
+        }
+        
+        .chat-bubble.user {
+            background: #3b82f6;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .chat-bubble.ai {
+            background: #f1f5f9;
+            color: #1f2937;
+            margin-right: auto;
+            border-bottom-left-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-purple-50 min-h-screen p-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div style="max-width:900px;margin:16px auto 0;padding:0 16px;">
+            {% for category, message in messages %}
+                <div style="padding:12px 16px;border-radius:8px;margin-bottom:8px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">{{ message }}</div>
+            {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <form id="pdfForm" method="POST" action="/pdf" enctype="multipart/form-data"></form>
+    
+    <!-- Header Section -->
+    <div class="max-w-7xl mx-auto mb-8">
+        <div class="glass-panel rounded-2xl p-6 md:p-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-6 md:mb-0">
+                    <h1 class="text-3xl md:text-4xl font-bold text-gray-800 flex items-center">
+                        <i class="fas fa-file-pdf text-blue-600 mr-3"></i>
+                        AI PDF Summarizer
+                    </h1>
+                    <p class="text-gray-600 mt-2">Upload any PDF and get intelligent summaries, translations, and insights</p>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row items-center space-y-3 sm:space-y-0 sm:space-x-4">
+                    <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-xl">
+                        <div class="flex items-center">
+                            <i class="fas fa-coins text-yellow-300 mr-2"></i>
+                            <div>
+                                <div class="text-sm">Cost per PDF</div>
+                                <div class="font-bold text-xl">3 Credits</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-6 py-3 rounded-xl">
+                        <div class="flex items-center">
+                            <i class="fas fa-file-alt mr-2"></i>
+                            <div>
+                                <div class="text-sm">Supported PDFs</div>
+                                <div class="font-bold text-xl">All Types</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Left Column: PDF Upload & Processing -->
+            <div class="space-y-8">
+                <!-- Upload Section -->
+                <div class="glass-panel rounded-2xl p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-cloud-upload-alt text-blue-500 mr-3"></i>
+                        Upload PDF
+                    </h2>
+                    
+                    <!-- Upload Area -->
+                    <div id="upload-area" 
+                         class="upload-area rounded-2xl p-8 text-center cursor-pointer transition-all duration-300"
+                         ondragover="handleDragOver(event)" 
+                         ondragleave="handleDragLeave(event)" 
+                         ondrop="handleDrop(event)">
+                        
+                        <input type="file" 
+                               name="pdf_file" form="pdfForm" id="pdf-input" 
+                               accept=".pdf,.PDF" 
+                               class="hidden" 
+                               onchange="handleFileSelect(event)">
+                        
+                        <div class="py-8">
+                            <div class="text-6xl text-blue-400 mb-4">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-700 mb-2">
+                                Drop PDF files here or click to browse
+                            </h3>
+                            <p class="text-gray-500 mb-4">
+                                Supports all PDF formats including scanned, encrypted, and multi-language
+                            </p>
+                            <button onclick="document.getElementById('pdf-input').click()" 
+                                    class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-3 rounded-xl font-medium transition-all duration-300 transform hover:scale-105">
+                                <i class="fas fa-folder-open mr-2"></i>
+                                Browse Files
+                            </button>
+                        </div>
+                        
+                        <div class="mt-4 text-sm text-gray-500">
+                            <p><i class="fas fa-check-circle text-green-500 mr-1"></i> Maximum file size: 50MB</p>
+                            <p><i class="fas fa-check-circle text-green-500 mr-1"></i> All PDF formats supported</p>
+                            <p><i class="fas fa-check-circle text-green-500 mr-1"></i> Multiple languages recognized</p>
+                        </div>
+                    </div>
+                    
+                    <!-- File Info -->
+                    <div id="file-info" class="hidden mt-6">
+                        <div class="file-info-card rounded-xl p-5">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div class="text-3xl text-blue-600 mr-4">
+                                        <i class="fas fa-file-pdf"></i>
+                                    </div>
+                                    <div>
+                                        <h4 id="file-name" class="font-bold text-gray-800"></h4>
+                                        <p id="file-size" class="text-sm text-gray-600"></p>
+                                        <p id="file-pages" class="text-sm text-gray-600"></p>
+                                    </div>
+                                </div>
+                                <button onclick="removeFile()" 
+                                        class="text-red-500 hover:text-red-700">
+                                    <i class="fas fa-times text-xl"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Processing Options -->
+                <div class="glass-panel rounded-2xl p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-cogs text-purple-500 mr-3"></i>
+                        Processing Options
+                    </h2>
+                    
+                    <!-- Summary Length -->
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-medium mb-3">Summary Length</label>
+                        <div class="flex flex-wrap gap-3">
+                            <div class="summary-length-option active" data-length="short">
+                                <i class="fas fa-file-signature mr-2"></i>Brief (25%)
+                            </div>
+                            <div class="summary-length-option" data-length="medium">
+                                <i class="fas fa-file-alt mr-2"></i>Standard (50%)
+                            </div>
+                            <div class="summary-length-option" data-length="detailed">
+                                <i class="fas fa-file-contract mr-2"></i>Detailed (75%)
+                            </div>
+                            <div class="summary-length-option" data-length="full">
+                                <i class="fas fa-scroll mr-2"></i>Complete
+                            </div>
+                        </div>
+                        <input type="hidden" id="summary-length" value="short">
+                    </div>
+                    
+                    <!-- Language Selection -->
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-medium mb-3">Output Language</label>
+                        <div class="flex flex-wrap gap-2">
+                            <div class="language-option active" data-lang="original">
+                                <i class="fas fa-globe mr-1"></i>Original
+                            </div>
+                            <div class="language-option" data-lang="en">
+                                <i class="fas fa-flag-usa mr-1"></i>English
+                            </div>
+                            <div class="language-option" data-lang="es">
+                                <i class="fas fa-flag mr-1"></i>Spanish
+                            </div>
+                            <div class="language-option" data-lang="fr">
+                                <i class="fas fa-flag mr-1"></i>French
+                            </div>
+                            <div class="language-option" data-lang="de">
+                                <i class="fas fa-flag mr-1"></i>German
+                            </div>
+                            <div class="language-option" data-lang="ar">
+                                <i class="fas fa-flag mr-1"></i>Arabic
+                            </div>
+                            <div class="language-option" data-lang="ur">
+                                <i class="fas fa-flag mr-1"></i>Urdu
+                            </div>
+                        </div>
+                        <input type="hidden" id="output-language" value="original">
+                    </div>
+                    
+                    <!-- Additional Options -->
+                    <div class="space-y-4">
+                        <div class="flex items-center">
+                            <input type="checkbox" id="extract-tables" class="mr-3 w-5 h-5" checked>
+                            <label for="extract-tables" class="text-gray-700">Extract tables and figures</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="checkbox" id="detect-language" class="mr-3 w-5 h-5" checked>
+                            <label for="detect-language" class="text-gray-700">Auto-detect language</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="checkbox" id="generate-keywords" class="mr-3 w-5 h-5" checked>
+                            <label for="generate-keywords" class="text-gray-700">Generate keywords</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="checkbox" id="create-qna" class="mr-3 w-5 h-5">
+                            <label for="create-qna" class="text-gray-700">Create Q&A from content</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PDF Preview & Pages -->
+                <div class="glass-panel rounded-2xl p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-search text-green-500 mr-3"></i>
+                        PDF Preview
+                    </h2>
+                    
+                    <div id="pdf-preview" class="pdf-preview rounded-xl p-4 min-h-[200px] hidden">
+                        <!-- PDF preview will be loaded here -->
+                    </div>
+                    
+                    <div id="page-thumbnails" class="grid grid-cols-4 gap-3 mt-4 hidden">
+                        <!-- Page thumbnails will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Results & Summary -->
+            <div class="space-y-8">
+                <!-- Processing Status -->
+                <div class="glass-panel rounded-2xl p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-sync-alt text-yellow-500 mr-3"></i>
+                        Processing Status
+                    </h2>
+                    
+                    <div id="processing-status" class="space-y-4">
+                        <!-- Processing steps will be shown here -->
+                        <div class="text-center py-8">
+                            <div class="text-5xl text-gray-300 mb-4">
+                                <i class="fas fa-file-search"></i>
+                            </div>
+                            <p class="text-gray-500">Upload a PDF to start processing</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="progress-bar hidden" id="progress-container">
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="flex space-x-3 mt-6">
+                        <button type="submit" form="pdfForm" id="process-btn" 
+                                class="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white py-4 rounded-xl font-bold text-lg transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                                
+                                disabled>
+                            <i class="fas fa-magic mr-2"></i>
+                            Summarize PDF (3 Credits)
+                        </button>
+                        
+                        <button onclick="resetAll()" 
+                                class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-6 py-4 rounded-xl font-medium transition-colors">
+                            <i class="fas fa-redo mr-2"></i>
+                            Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Results -->
+                <div class="glass-panel rounded-2xl p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-file-alt text-green-500 mr-3"></i>
+                        AI Summary
+                    </h2>
+                    
+                    <div id="summary-results" class="space-y-6">
+                        <!-- Summary will be shown here -->
+                        <div class="text-center py-8">
+                            <div class="text-5xl text-gray-300 mb-4">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            {% if summary %}<div class="p-4 bg-white border border-gray-200 rounded-lg"><p class="text-sm text-gray-500 mb-2">{% if filename %}File: {{ filename }} · {% endif %}Summary</p><p class="text-gray-800 whitespace-pre-line">{{ summary }}</p></div>{% else %}<p class="text-gray-500">Summary will appear here after processing</p>{% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Extracted Text & Details -->
+                <div class="glass-panel rounded-2xl p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-code text-blue-500 mr-3"></i>
+                        Extracted Details
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <!-- Keywords -->
+                        <div id="keywords-section" class="hidden">
+                            <h3 class="font-medium text-gray-700 mb-2">🔑 Keywords</h3>
+                            <div id="keywords-container" class="flex flex-wrap gap-2">
+                                <!-- Keywords will be added here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Statistics -->
+                        <div id="statistics-section" class="hidden">
+                            <h3 class="font-medium text-gray-700 mb-2">📊 Statistics</h3>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <div class="bg-blue-50 p-3 rounded-lg text-center">
+                                    <div class="text-2xl font-bold text-blue-600" id="page-count">0</div>
+                                    <div class="text-sm text-gray-600">Pages</div>
+                                </div>
+                                <div class="bg-green-50 p-3 rounded-lg text-center">
+                                    <div class="text-2xl font-bold text-green-600" id="word-count">0</div>
+                                    <div class="text-sm text-gray-600">Words</div>
+                                </div>
+                                <div class="bg-purple-50 p-3 rounded-lg text-center">
+                                    <div class="text-2xl font-bold text-purple-600" id="char-count">0</div>
+                                    <div class="text-sm text-gray-600">Characters</div>
+                                </div>
+                                <div class="bg-yellow-50 p-3 rounded-lg text-center">
+                                    <div class="text-2xl font-bold text-yellow-600" id="reading-time">0</div>
+                                    <div class="text-sm text-gray-600">Minutes</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Extracted Text -->
+                        <div id="extracted-text-section" class="hidden">
+                            <h3 class="font-medium text-gray-700 mb-2">📝 Extracted Text</h3>
+                            <div id="extracted-text" class="extracted-text rounded-lg p-4 max-h-60 overflow-y-auto text-sm">
+                                <!-- Extracted text will be shown here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div id="action-buttons" class="grid grid-cols-2 gap-3 hidden">
+                    <button onclick="downloadSummary()" 
+                            class="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white py-3 rounded-xl font-medium transition-all">
+                        <i class="fas fa-download mr-2"></i>Download Summary
+                    </button>
+                    <button onclick="copySummary()" 
+                            class="bg-gradient-to-r from-blue-500 to-cyan-600 hover:from-blue-600 hover:to-cyan-700 text-white py-3 rounded-xl font-medium transition-all">
+                        <i class="fas fa-copy mr-2"></i>Copy to Clipboard
+                    </button>
+                    <button onclick="shareSummary()" 
+                            class="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white py-3 rounded-xl font-medium transition-all">
+                        <i class="fas fa-share-alt mr-2"></i>Share Results
+                    </button>
+                    <button onclick="newDocument()" 
+                            class="bg-gradient-to-r from-gray-500 to-gray-700 hover:from-gray-600 hover:to-gray-800 text-white py-3 rounded-xl font-medium transition-all">
+                        <i class="fas fa-plus mr-2"></i>New Document
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat with PDF Section -->
+    <div class="max-w-7xl mx-auto mt-8">
+        <div class="glass-panel rounded-2xl p-6">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                <i class="fas fa-comments text-purple-500 mr-3"></i>
+                Chat with Your PDF
+            </h2>
+            
+            <div id="chat-container" class="{% if not summary %}hidden{% endif %}">
+                {% if summary %}
+                <p class="text-sm text-gray-500 mb-4">Ask questions about <strong>{{ filename }}</strong>. Answers come only from this document's text.</p>
+                {% endif %}
+                <div id="chat-messages" class="space-y-3 mb-4 max-h-60 overflow-y-auto p-3">
+                    <!-- Chat messages will appear here -->
+                </div>
+                
+                <div class="flex space-x-3">
+                    <input type="text" 
+                           id="chat-input" 
+                           placeholder="Ask questions about your PDF..." 
+                           class="flex-1 p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                           onkeypress="handleChatKeyPress(event)">
+                    <button onclick="sendChatMessage()" 
+                            class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-xl hover:opacity-90 transition-opacity">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                
+                <div class="flex flex-wrap gap-2 mt-3">
+                    <button onclick="useChatSuggestion('What is the main topic?')" 
+                            class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded-full text-sm transition-colors">
+                        What is the main topic?
+                    </button>
+                    <button onclick="useChatSuggestion('Summarize key points')" 
+                            class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded-full text-sm transition-colors">
+                        Summarize key points
+                    </button>
+                    <button onclick="useChatSuggestion('What are the conclusions?')" 
+                            class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded-full text-sm transition-colors">
+                        What are the conclusions?
+                    </button>
+                </div>
+            </div>
+            
+            <div id="chat-placeholder" class="text-center py-8 {% if summary %}hidden{% endif %}">
+                <div class="text-5xl text-gray-300 mb-4">
+                    <i class="fas fa-comment-dots"></i>
+                </div>
+                <p class="text-gray-500">Process a PDF to start chatting with it</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back to Dashboard -->
+    <div class="max-w-7xl mx-auto mt-8 text-center">
+        <a href="/dashboard" 
+           class="inline-flex items-center text-blue-600 hover:text-blue-800 font-medium text-lg">
+            <i class="fas fa-arrow-left mr-2"></i> Back to Dashboard
+        </a>
+        <p class="mt-4 text-sm text-gray-500">&copy; 2026 AI Toolkit. All rights reserved. |
+            <a href="/privacy" class="text-blue-500 hover:underline">Privacy Policy</a> |
+            <a href="/terms" class="text-blue-500 hover:underline">Terms of Service</a> |
+            <a href="/help" class="text-blue-500 hover:underline">Help</a>
+        </p>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+
+    <script>
+        // Global variables
+        let currentFile = null;
+        let processingSteps = [];
+        let chatHistory = [];
+        
+        // DOM Ready
+        document.addEventListener('DOMContentLoaded', function() {
+            // Summary length selection
+            document.querySelectorAll('.summary-length-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.summary-length-option').forEach(opt => {
+                        opt.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    document.getElementById('summary-length').value = this.dataset.length;
+                });
+            });
+            
+            // Language selection
+            document.querySelectorAll('.language-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.language-option').forEach(opt => {
+                        opt.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    document.getElementById('output-language').value = this.dataset.lang;
+                });
+            });
+        });
+        
+        // Drag and Drop handlers
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            document.getElementById('upload-area').classList.add('dragover');
+        }
+        
+        function handleDragLeave(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            document.getElementById('upload-area').classList.remove('dragover');
+        }
+        
+        function handleDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            document.getElementById('upload-area').classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        }
+        
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+        
+        function handleFile(file) {
+            if (file.type !== 'application/pdf') {
+                showNotification('Please select a PDF file', 'error');
+                return;
+            }
+            
+            if (file.size > 50 * 1024 * 1024) { // 50MB limit
+                showNotification('File size exceeds 50MB limit', 'error');
+                return;
+            }
+            
+            currentFile = file;
+            
+            // Show file info
+            document.getElementById('file-info').classList.remove('hidden');
+            document.getElementById('file-name').textContent = file.name;
+            document.getElementById('file-size').textContent = formatFileSize(file.size);
+            
+            // Enable process button
+            document.getElementById('process-btn').disabled = false;
+            
+            // Show preview placeholder
+            document.getElementById('pdf-preview').classList.remove('hidden');
+            document.getElementById('pdf-preview').innerHTML = `
+                <div class="text-center py-8">
+                    <div class="text-5xl text-blue-400 mb-4">
+                        <i class="fas fa-file-pdf"></i>
+                    </div>
+                    <p class="font-medium text-gray-700">${file.name}</p>
+                    <p class="text-gray-500 text-sm">Ready for processing</p>
+                </div>
+            `;
+            
+            showNotification('PDF uploaded successfully!', 'success');
+        }
+        
+        function removeFile() {
+            currentFile = null;
+            document.getElementById('file-info').classList.add('hidden');
+            document.getElementById('process-btn').disabled = true;
+            document.getElementById('pdf-preview').classList.add('hidden');
+            document.getElementById('pdf-input').value = '';
+            showNotification('File removed', 'info');
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        function downloadSummary() {
+            const summaryText = document.querySelector('.summary-box .text-gray-700').textContent;
+            const blob = new Blob([summaryText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pdf-summary-${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showNotification('Summary downloaded!', 'success');
+        }
+        
+        function copySummary() {
+            const summaryText = document.querySelector('.summary-box .text-gray-700').textContent;
+            navigator.clipboard.writeText(summaryText)
+                .then(() => showNotification('Summary copied to clipboard!', 'success'))
+                .catch(err => showNotification('Failed to copy: ' + err, 'error'));
+        }
+        
+        function shareSummary() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'PDF Summary',
+                    text: 'Check out this AI-generated PDF summary!',
+                    url: window.location.href
+                });
+            } else {
+                copySummary();
+            }
+        }
+        
+        function newDocument() {
+            if (confirm('Start new summary? Current work will be lost.')) {
+                resetAll();
+            }
+        }
+        
+        function resetAll() {
+            currentFile = null;
+            chatHistory = [];
+            
+            // Reset file input
+            document.getElementById('pdf-input').value = '';
+            document.getElementById('file-info').classList.add('hidden');
+            document.getElementById('pdf-preview').classList.add('hidden');
+            document.getElementById('process-btn').disabled = true;
+            
+            // Reset results
+            document.getElementById('processing-status').innerHTML = `
+                <div class="text-center py-8">
+                    <div class="text-5xl text-gray-300 mb-4">
+                        <i class="fas fa-file-search"></i>
+                    </div>
+                    <p class="text-gray-500">Upload a PDF to start processing</p>
+                </div>
+            `;
+            
+            document.getElementById('progress-container').classList.add('hidden');
+            document.getElementById('progress-fill').style.width = '0%';
+            
+            document.getElementById('summary-results').innerHTML = `
+                <div class="text-center py-8">
+                    <div class="text-5xl text-gray-300 mb-4">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <p class="text-gray-500">Summary will appear here after processing</p>
+                </div>
+            `;
+            
+            document.getElementById('action-buttons').classList.add('hidden');
+            document.getElementById('keywords-section').classList.add('hidden');
+            document.getElementById('statistics-section').classList.add('hidden');
+            document.getElementById('extracted-text-section').classList.add('hidden');
+            
+            // Reset chat
+            document.getElementById('chat-container').classList.add('hidden');
+            document.getElementById('chat-placeholder').classList.remove('hidden');
+            document.getElementById('chat-messages').innerHTML = '';
+            document.getElementById('chat-input').value = '';
+            
+            showNotification('All cleared. Ready for new PDF!', 'info');
+        }
+        
+        // Chat functionality
+        function useChatSuggestion(question) {
+            document.getElementById('chat-input').value = question;
+            sendChatMessage();
+        }
+        
+        function handleChatKeyPress(e) {
+            if (e.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+        
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            // Add user message
+            addChatMessage('user', message);
+            input.value = '';
+            input.disabled = true;
+
+            // Ask the server: same demo/live path as the other tools
+            // (demo-labelled, 0 credits, without an OpenAI key).
+            try {
+                const res = await fetch('/api/pdf-chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message })
+                });
+                const data = await res.json();
+                if (!res.ok || data.error) {
+                    addChatMessage('ai', data.error || 'Something went wrong. Please try again.');
+                } else {
+                    addChatMessage('ai', data.response);
+                }
+            } catch (err) {
+                addChatMessage('ai', 'Could not reach the server. Please try again.');
+            } finally {
+                input.disabled = false;
+                input.focus();
+            }
+        }
+
+        function addChatMessage(sender, message) {
+            const container = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-bubble ${sender}`;
+            const label = document.createElement('div');
+            label.className = 'font-medium mb-1';
+            label.textContent = sender === 'user' ? 'You' : 'AI Assistant';
+            const body = document.createElement('div');
+            body.textContent = message;
+            messageDiv.appendChild(label);
+            messageDiv.appendChild(body);
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+
+            // Add to history
+            chatHistory.push({ sender, message, timestamp: new Date().toISOString() });
+        }
+        
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notification-container');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'} 
+                       mr-3 text-${type === 'success' ? 'green' : type === 'error' ? 'red' : 'blue'}-500"></i>
+                    <div class="font-medium">${message}</div>
+                </div>
+            `;
+            
+            container.appendChild(notification);
+            
+            setTimeout(() => notification.classList.add('show'), 10);
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
