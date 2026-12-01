@@ -30,6 +30,30 @@ if not SECRET_KEY:
     )
 app.secret_key = SECRET_KEY
 
+# ==================== GOOGLE SIGN-IN ====================
+# Google OAuth via Authlib. Works only when both env vars are set on the host
+# (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET in the PythonAnywhere WSGI file);
+# otherwise the Google buttons show a "not set up yet" message.
+GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID")
+GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET")
+GOOGLE_REDIRECT_URI = "https://eizazsajid.pythonanywhere.com/auth/google/callback"
+
+oauth = None
+google = None
+try:
+    from authlib.integrations.flask_client import OAuth
+    oauth = OAuth(app)
+    if GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET:
+        google = oauth.register(
+            name='google',
+            client_id=GOOGLE_CLIENT_ID,
+            client_secret=GOOGLE_CLIENT_SECRET,
+            server_metadata_url='https://accounts.google.com/.well-known/openid-configuration',
+            client_kwargs={'scope': 'openid email profile'},
+        )
+except ImportError:
+    pass  # Authlib not installed; Google sign-in stays off until it is
+
 # Upload settings
 UPLOAD_FOLDER = os.path.join(BASE_DIR, 'uploads')
 ALLOWED_EXTENSIONS = {'pdf'}
@@ -762,6 +786,79 @@ def logout():
     session.clear()
     flash('✅ Logged out successfully!', 'success')
     return redirect(url_for('login'))
+
+# ==================== GOOGLE SIGN-IN ====================
+@app.route('/auth/google/login')
+def google_login():
+    if 'user' in session:
+        return redirect(url_for('dashboard'))
+    if not google:
+        flash('❌ Google sign-in is not set up yet. Please use email signup.', 'error')
+        return redirect(url_for('login'))
+    return google.authorize_redirect(GOOGLE_REDIRECT_URI)
+
+
+@app.route('/auth/google/callback')
+def google_callback():
+    if not google:
+        flash('❌ Google sign-in is not set up yet. Please use email signup.', 'error')
+        return redirect(url_for('login'))
+    try:
+        google.authorize_access_token()
+    except Exception:
+        flash('❌ Google sign-in failed. Please try again or use email signup.', 'error')
+        return redirect(url_for('login'))
+    resp = google.get('https://openidconnect.googleapis.com/v1/userinfo')
+    info = resp.json()
+    email = (info.get('email') or '').strip().lower()
+    if not email:
+        flash('❌ Google did not share an email address. Please use email signup.', 'error')
+        return redirect(url_for('login'))
+    full_name = info.get('name') or email.split('@')[0]
+
+    conn = sqlite3.connect(DATABASE_PATH)
+    c = conn.cursor()
+    c.execute("SELECT id, credits, is_admin, full_name FROM users WHERE username = ?", (email,))
+    user = c.fetchone()
+    if user:
+        user_id, credits, is_admin, stored_name = user
+        if not stored_name:
+            c.execute("UPDATE users SET full_name = ? WHERE id = ?", (full_name, user_id))
+            conn.commit()
+        conn.close()
+        session['user'] = email
+        session['user_id'] = user_id
+        session['credits'] = credits
+        session['is_admin'] = is_admin
+        session['full_name'] = stored_name or full_name
+        add_activity_log(email, 'login', 'User logged in with Google')
+        flash(f'✅ Welcome back, {session["full_name"]}!', 'success')
+    else:
+        c.execute("SELECT COUNT(*) FROM users")
+        is_admin = 1 if c.fetchone()[0] == 0 else 0
+        # Google users have no password; store a random unusable hash.
+        dummy_password = generate_password_hash(os.urandom(32).hex(), method='pbkdf2:sha256')
+        c.execute('''
+            INSERT INTO users (username, password, full_name, phone, credits, is_admin)
+            VALUES (?, ?, ?, ?, ?, ?)
+        ''', (email, dummy_password, full_name, '', 100, is_admin))
+        user_id = c.lastrowid
+        c.execute('''
+            INSERT INTO activity_logs (username, action, details, credits_used)
+            VALUES (?, ?, ?, ?)
+        ''', (email, 'signup', f'New user signed up with Google: {full_name}', 0))
+        conn.commit()
+        conn.close()
+        session['user'] = email
+        session['user_id'] = user_id
+        session['credits'] = 100
+        session['full_name'] = full_name
+        session['is_admin'] = is_admin
+        flash(f'✅ Welcome {full_name}! You have received 100 free credits.', 'success')
+    next_url = session.pop('next_url', None)
+    if next_url:
+        return redirect(next_url)
+    return redirect(url_for('dashboard'))
 
 # ==================== ENHANCED DASHBOARD ====================
 @app.route('/dashboard')

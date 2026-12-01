@@ -1,6 +1,8 @@
 Flask>=3.0
 PyPDF2
 gunicorn
+Authlib
+requests
 # Needed for live AI replies (otherwise the app runs in demo mode).
 # Live AI runs on the FREE Pollinations API by default (no key needed:
 # https://text.pollinations.ai/openai, model gpt-oss-20b). Set
