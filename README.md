@@ -12,3 +12,18 @@ AI Toolkit is a Flask web app with 9 AI tools (text summarizer, paraphraser, gra
 | `PORT` | No | Port the built-in server listens on. Defaults to `5000`. |
 
 Optional packages (commented out in `requirements.txt`): `openai` (only needed for live AI replies) and `python-dotenv` (only needed to load the variables above from a local `.env` file; setting them in the environment works without it).
+
+## Live demo
+
+Try AI Toolkit live: https://eizazsajid.pythonanywhere.com/
+
+## Screenshots
+
+<!-- TODO: Add screenshots of the AI Toolkit home page, dashboard and tools here. -->
+
+_Screenshots coming soon — placeholder for the home page, dashboard and individual tool screens._
+
+<!-- Example (uncomment and update the paths once images are added):
+![AI Toolkit home page](screenshots/home.png)
+![AI Toolkit dashboard](screenshots/dashboard.png)
+-->
